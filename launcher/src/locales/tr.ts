@@ -895,5 +895,7 @@ export default {
   "{0}/{1} Verified": "{0}/{1} doğrulandı",
   "{0}/{1} runtimes verified": "{0}/{1} bileşen doğrulandı",
   "−1 Level": "−1 seviye",
-  "−2 Levels": "−2 seviye"
+  "−2 Levels": "−2 seviye",
+  "Check the runtime and print diagnostics without starting the game": "Check the runtime and print diagnostics without starting the game",
+  "Debug Run": "Debug Run",
 } satisfies Record<string, string>

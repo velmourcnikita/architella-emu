@@ -895,5 +895,7 @@ export default {
   "{0}/{1} Verified": "{0}/{1} verificati",
   "{0}/{1} runtimes verified": "{0}/{1} runtime verificati",
   "−1 Level": "−1 livello",
-  "−2 Levels": "−2 livelli"
+  "−2 Levels": "−2 livelli",
+  "Check the runtime and print diagnostics without starting the game": "Check the runtime and print diagnostics without starting the game",
+  "Debug Run": "Debug Run",
 } satisfies Record<string, string>

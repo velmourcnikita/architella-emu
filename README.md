@@ -37,7 +37,7 @@ If the mouse pointer stays visible while you use a controller, try setting `LARP
 
 Keep `architella-launcher.exe` beside `architella-emu.exe`. Open the launcher, choose your game folder and install any missing files under **Runtimes**. Set graphics options on **Play** and remap keys in **Settings → Controls**. Changes save automatically. The launcher requires Microsoft Edge WebView2.
 
-Pressing **Play** opens the project's TikTok link in the default browser once per launch. Set `ARCHITELLA_LAUNCH_LINK=0` to skip it. The launcher does not block window or process closing.
+The footer also has **Debug Run**. It starts the core with `debug-run`, prints environment and timing metrics into the launcher console, and never starts the game. It works without a configured executable. **Play** keeps the full emulation path and opens the project's TikTok link in the default browser once per launch; set `ARCHITELLA_LAUNCH_LINK=0` to skip it. The launcher does not block window or process closing.
 
 The core binary is `architella-emu.exe` and the launcher is `architella-launcher.exe`. Release archives are `architella-emu-win64.zip` and `ArchitellaEmu-Setup.exe`. Launcher settings live in `architella-config.json`; the portable marker is `architella-portable.txt`; the non-portable config directory is `%LOCALAPPDATA%\architella-emu`. `LARP_*` variables keep their names because the core reads them directly.
 

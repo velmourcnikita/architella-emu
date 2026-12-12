@@ -23,6 +23,7 @@ pub enum Kind {
     Play,
     Shaders,
     Profile,
+    Debug,
 }
 
 impl Kind {
@@ -31,6 +32,7 @@ impl Kind {
             Self::Play => "Play",
             Self::Shaders => "Prepare Shaders",
             Self::Profile => "NVIDIA Shader Profile",
+            Self::Debug => "Debug Run",
         }
     }
 }
@@ -334,7 +336,9 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
         }
     }
     child.env("LARP_LOG", "info").env("NO_COLOR", "1");
-    if kind == Kind::Profile {
+    // Debug run checks the environment only. It needs no game path, cache
+    // folder or shader-replace directory and never starts the title.
+    if kind == Kind::Profile || kind == Kind::Debug {
         return Ok(child);
     }
 
@@ -790,6 +794,9 @@ impl Runner {
             Kind::Profile => {
                 first.arg("nvprofile");
             }
+            Kind::Debug => {
+                first.arg("debug-run");
+            }
         };
         let report = self.execute(first, output, kind == Kind::Play && config.launch.auto_minimize)?;
         if kind == Kind::Profile
@@ -847,6 +854,8 @@ impl Runner {
             }
         } else if output.status.kind == Kind::Profile {
             output.message("Applying NVIDIA shader profile");
+        } else if output.status.kind == Kind::Debug {
+            output.message("Running diagnostics");
         } else if !output.status.message.starts_with("Translating") {
             output.message("Preparing shaders");
         }

@@ -659,6 +659,7 @@ function getPageTitleHtml(): string {
   if (tab !== 'Play') return esc(t(tab))
   if (process?.active && process.kind === 'play') return tx('Playing')
   if (process?.active && process.kind === 'shaders') return esc(t('Prepare Shaders'))
+  if (process?.active && process.kind === 'debug') return esc(t('Debug Run'))
   if (!ready) return tx('Set up Architella Emu')
   return esc(t('Ready to play'))
 }
@@ -824,7 +825,8 @@ function updateChrome(): void {
   drawUpdateUi()
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-process]')) {
-    btn.disabled = isBusyProcess() || runtimeBusy || updateInstalling || !config.paths.larpExe
+    const needsExe = btn.dataset.process !== 'debug'
+    btn.disabled = isBusyProcess() || runtimeBusy || updateInstalling || (needsExe && !config.paths.larpExe)
   }
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-runtime]')) {
     btn.disabled = isBusyProcess() || runtimeBusy || updateInstalling || btn.dataset.unavailable === 'true'
@@ -4411,6 +4413,9 @@ function mountShell(): void {
             <span class="dot live"></span>
             <span class="live-chip-label" id="topbar-live-label"></span>
           </span>
+        </button>
+        <button type="button" class="btn text" data-process="debug" title="${tx('Check the runtime and print diagnostics without starting the game')}">
+          ${icons.console}<span>${tx('Debug Run')}</span>
         </button>
         <button type="button" class="btn text" data-process="shaders" title="${tx('Translate and cache the game\'s shaders ahead of play')}">
           ${icons.shaders}<span>${tx('Prepare Shaders')}</span>
