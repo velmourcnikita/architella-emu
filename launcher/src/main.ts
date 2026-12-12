@@ -368,7 +368,7 @@ function refineFailureNotice(raw: string): { text: string; actions: NoticeAction
   const isPagefileOom = /^Windows ran out of virtual memory \/ pagefile/i.test(raw)
   const gpuCode = /^GPU (?:failure|Driver Reset \/ Device Removed) \(0x(887a000[567])\)/i.exec(raw)?.[1]
   const isVramOom = /^Out of VRAM\b/i.test(raw)
-  if (/internal VODKA error|0xc0000409/i.test(raw) && !isVramOom) {
+  if (/internal Architella Emu error|0xc0000409/i.test(raw) && !isVramOom) {
     return { text: raw, actions: [{ label: 'Open Logs Folder', action: 'open-logs' }] }
   }
   const missingFixes = setupChecks.filter(isBulkSetupFix)
@@ -659,7 +659,7 @@ function getPageTitleHtml(): string {
   if (tab !== 'Play') return esc(t(tab))
   if (process?.active && process.kind === 'play') return tx('Playing')
   if (process?.active && process.kind === 'shaders') return esc(t('Prepare Shaders'))
-  if (!ready) return tx('Set up VODKA')
+  if (!ready) return tx('Set up Architella Emu')
   return esc(t('Ready to play'))
 }
 
@@ -3488,7 +3488,7 @@ function renderSaves(): string {
         <div class="runtimes-summary-top">
           <span class="card-title">${tx('Coming from LarpCity?')}</span>
         </div>
-        <p class="runtime-detail">${tx('Bring your story saves over. Your current VODKA saves are backed up first, never deleted.')}</p>
+        <p class="runtime-detail">${tx('Bring your story saves over. Your current Architella Emu saves are backed up first, never deleted.')}</p>
       </div>
       <div class="runtimes-top-actions">
         <button type="button" class="btn sm" data-action="saves-browse">${icons.folder}<span>${tx('Pick folder')}</span></button>
@@ -3774,10 +3774,10 @@ function drawUpdateUi(): void {
       railBtn.innerHTML = `<span class="rail-update-ver">v${esc(version)}</span><span class="rail-update-label">${tx('Checking…')}</span>`
     } else if (updateInfo?.updateAvailable) {
       railBtn.innerHTML = `<span class="dot live"></span><span class="rail-update-label">${tx('Update v{0}', updateInfo.latestVersion)}</span>`
-      railBtn.title = t('VODKA v{0} is available — click to install', updateInfo.latestVersion)
+      railBtn.title = t('Architella Emu v{0} is available — click to install', updateInfo.latestVersion)
     } else {
       railBtn.innerHTML = `<span class="rail-update-ver">v${esc(version)}</span><span class="rail-update-label">${tx('Check updates')}</span>`
-      railBtn.title = t('VODKA v{0} — check for updates (GitHub, mirror git.gtahub.st)', version)
+      railBtn.title = t('Architella Emu v{0} — check for updates (GitHub, mirror git.gtahub.st)', version)
     }
   }
 
@@ -3817,7 +3817,7 @@ function drawUpdateUi(): void {
     banner.innerHTML = `
       <div class="update-banner-head">
         <div class="update-banner-copy">
-          <strong>${tx('VODKA v{0} is available', updateInfo.latestVersion)}</strong>
+          <strong>${tx('Architella Emu v{0} is available', updateInfo.latestVersion)}</strong>
           <small>${tx('Installed v{0}{1} · Verified with SHA-256 from {2}', updateInfo.currentVersion, sizeText, updateInfo.source ?? 'GitHub')}</small>
         </div>
         <div class="update-banner-actions">
@@ -3845,7 +3845,7 @@ async function checkForUpdates(manual: boolean): Promise<void> {
     if (info.updateAvailable) {
       updateDismissed = false
     } else if (manual) {
-      setNotice(t('VODKA v{0} is up to date.', info.currentVersion))
+      setNotice(t('Architella Emu v{0} is up to date.', info.currentVersion))
     }
   } catch (error) {
     if (manual) setNotice(error, true)
@@ -3858,7 +3858,7 @@ async function checkForUpdates(manual: boolean): Promise<void> {
 async function installUpdate(): Promise<void> {
   if (updateInstalling) return
   if (isBusyProcess()) {
-    setNotice(t('Stop VODKA before installing an update.'), true)
+    setNotice(t('Stop Architella Emu before installing an update.'), true)
     return
   }
   if (runtimeBusy) {
@@ -4351,8 +4351,8 @@ function mountShell(): void {
 
       <div class="shell">
         <aside class="rail" aria-label="${tx('Launcher navigation')}">
-          <div class="wordmark" data-tauri-drag-region aria-label="VODKA by skuza">
-            <span class="wordmark-name" data-tauri-drag-region>VODKA</span>
+          <div class="wordmark" data-tauri-drag-region aria-label="Architella Emu by skuza">
+            <span class="wordmark-name" data-tauri-drag-region>Architella Emu</span>
             <span class="wordmark-by" data-tauri-drag-region>${tx('by skuza')}</span>
           </div>
           <nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
@@ -4372,13 +4372,13 @@ function mountShell(): void {
           </nav>
           <div class="rail-footer">
             <div class="rail-links">
-              <button type="button" class="rail-link fluxer" data-action="open-link" data-link="fluxer" title="${tx('Join the VODKA server on Fluxer')}">
+              <button type="button" class="rail-link fluxer" data-action="open-link" data-link="fluxer" title="${tx('Join the Architella Emu server on Fluxer')}">
                 <span class="rail-link-icon">${icons.chat}</span>
-                <span class="rail-link-text"><strong>${tx('Join Fluxer')}</strong><small>${tx('VODKA community')}</small></span>
+                <span class="rail-link-text"><strong>${tx('Join Fluxer')}</strong><small>${tx('Architella Emu community')}</small></span>
               </button>
-              <button type="button" class="rail-link kofi" data-action="open-link" data-link="kofi" title="${tx('Support VODKA on Ko-fi')}">
+              <button type="button" class="rail-link kofi" data-action="open-link" data-link="kofi" title="${tx('Support Architella Emu on Ko-fi')}">
                 <span class="rail-link-icon">${icons.kofi}</span>
-                <span class="rail-link-text"><strong>${tx('Support VODKA')}</strong><small>${tx('Buy me a Ko-fi')}</small></span>
+                <span class="rail-link-text"><strong>${tx('Support Architella Emu')}</strong><small>${tx('Buy me a Ko-fi')}</small></span>
               </button>
             </div>
             <button type="button" class="rail-update-btn" id="rail-update-btn" data-action="check-update" title="${tx('Check for updates (GitHub, mirror git.gtahub.st)')}">
@@ -4395,7 +4395,7 @@ function mountShell(): void {
                 <h1 class="page-title" id="topbar-title">${tx('Play')}</h1>
                 <p class="page-meta" id="topbar-meta"></p>
               </header>
-              <div class="update-banner" id="update-banner" role="region" aria-label="${tx('VODKA update')}" hidden></div>
+              <div class="update-banner" id="update-banner" role="region" aria-label="${tx('Architella Emu update')}" hidden></div>
               <div class="notice" id="notice" role="status" hidden></div>
               <div id="pane" role="tabpanel"></div>
             </div>

@@ -213,7 +213,7 @@ fn pools() -> std::sync::MutexGuard<'static, [Pool; KINDS]> {
     POOLS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-// Adapted from iPixzl/larp's upload burst handling. Keep VODKA's
+// Adapted from iPixzl/larp's upload burst handling. Keep Architella Emu's
 // five independent heap kinds, variable sizes and card pressure policy.
 static GROWTH: [Mutex<()>; KINDS] = [const { Mutex::new(()) }; KINDS];
 const UPLOAD_LIMIT: usize = 8;

@@ -233,7 +233,7 @@ async fn install_update(
                 .map_err(|_| anyhow::anyhow!("Another installation or update is already in progress"))?;
             ensure!(
                 !state.runner.busy(),
-                "Stop VODKA before installing an update"
+                "Stop Architella Emu before installing an update"
             );
             updater::install_and_restart(&app, &state.base, &larp_exe)
         })())
@@ -306,7 +306,7 @@ fn open_link(name: String) -> Reply<()> {
             .join("explorer.exe");
         process::command(explorer)
             .arg(url)
-            .spawn()
+            .status()
             .context("Opening the link in your browser")?;
         Ok(())
     })())
@@ -323,16 +323,16 @@ fn open_logs(state: State<'_, Launcher>) -> Reply<()> {
             .join("explorer.exe");
         process::command(explorer)
             .arg(logs)
-            .spawn()
+            .status()
             .context("Opening the logs folder")?;
         Ok(())
     })())
 }
 
 /// The build's identity (`build.rs`), kept in the executable as
-/// `VODKA-BUILD-ID:<id>;` for scripts/build-release.ps1 to check.
+/// `ARCHITELLA-BUILD-ID:<id>;` for scripts/build-release.ps1 to check.
 #[used]
-static BUILD_ID: &str = concat!("VODKA-BUILD-ID:", env!("VODKA_BUILD_ID"), ";");
+static BUILD_ID: &str = concat!("ARCHITELLA-BUILD-ID:", env!("VODKA_BUILD_ID"), ";");
 
 fn main() {
     std::hint::black_box(BUILD_ID);
@@ -348,7 +348,7 @@ fn main() {
             let base = if let Some(dir) = portable {
                 dir
             } else if user_data.is_dir() {
-                user_data.join("larp-launcher")
+                user_data.join("architella-emu")
             } else {
                 app.path().app_config_dir()?
             };
@@ -396,11 +396,15 @@ fn main() {
             import_saves,
         ])
         .run(tauri::generate_context!())
-        .expect("LARP Launcher failed to start");
+        .expect("Architella Emu launcher failed to start");
 }
 
+/// The legacy marker is still accepted so existing portable installs keep
+/// their settings next to the executable.
 fn portable_directory(dir: &Path) -> bool {
-    dir.join("launcher-config.json").is_file() || dir.join("vodka-portable.txt").is_file()
+    dir.join("launcher-config.json").is_file()
+        || dir.join("architella-portable.txt").is_file()
+        || dir.join("vodka-portable.txt").is_file()
 }
 
 #[test]
@@ -408,11 +412,15 @@ fn portable_mode_accepts_a_marker_or_an_existing_configuration() {
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();
     assert!(!portable_directory(dir));
-    let marker = dir.join("vodka-portable.txt");
+    let marker = dir.join("architella-portable.txt");
     fs::write(&marker, b"").unwrap();
     assert!(portable_directory(dir));
     assert!(!dir.join("launcher-config.json").exists());
     fs::remove_file(&marker).unwrap();
+    let legacy = dir.join("vodka-portable.txt");
+    fs::write(&legacy, b"").unwrap();
+    assert!(portable_directory(dir));
+    fs::remove_file(&legacy).unwrap();
     fs::create_dir(&marker).unwrap();
     assert!(!portable_directory(dir));
     fs::write(dir.join("launcher-config.json"), b"{}").unwrap();

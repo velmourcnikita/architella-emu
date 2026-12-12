@@ -19,7 +19,7 @@ export const pathFields: PathFieldMeta[] = [
   },
   {
     key: 'larpExe',
-    label: 'VODKA Core (vodka.exe)',
+    label: 'Architella Emu Core (vodka.exe)',
     shortLabel: 'vodka.exe',
     ext: 'exe',
     help: 'Path to vodka.exe',

@@ -70,9 +70,16 @@ undocumented_unsafe_blocks = "allow"
 opt-level = 2
 
 [profile.release]
+opt-level = 3
 debug = "line-tables-only"
 # Whole-program Fat LTO across crates (`larp-hle` <-> `larp-gpu` hot path).
 lto = "fat"
+codegen-units = 1
+# panic stays "unwind": larp-gpu and larp-hle catch panics in hot worker
+# threads (mips.rs, shadow.rs, submitahead.rs, vehicle.rs). "abort" there
+# turns a recovered shader-worker panic into a process-wide crash.
+panic = "unwind"
+incremental = false
 
 # The development build: release code generation plus the `diagnostics`
 # feature (`cargo build --profile diag -p larp --features diagnostics`),

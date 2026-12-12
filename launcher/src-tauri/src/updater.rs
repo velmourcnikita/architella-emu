@@ -16,7 +16,7 @@ use zip::ZipArchive;
 
 use crate::{config::Config, process};
 
-pub const REPO: &str = "skuza-oss/vodka";
+pub const REPO: &str = "velmourcnikita/architella-emu";
 
 /// Where releases are published. GitHub is asked first; the mirror on
 /// git.gtahub.st (Forgejo, same release JSON shape) is used when GitHub
@@ -38,18 +38,20 @@ impl Source {
     fn latest_api(self) -> String {
         match self {
             Source::GitHub => format!("https://api.github.com/repos/{REPO}/releases/latest"),
-            Source::Mirror => "https://git.gtahub.st/api/v1/repos/skuza/vodka/releases/latest".to_owned(),
+            Source::Mirror => "https://git.gtahub.st/api/v1/repos/velmourcnikita/architella-emu/releases/latest".to_owned(),
         }
     }
 
     fn latest_page(self) -> String {
         match self {
             Source::GitHub => format!("https://github.com/{REPO}/releases/latest"),
-            Source::Mirror => "https://git.gtahub.st/skuza/vodka/releases/latest".to_owned(),
+            Source::Mirror => "https://git.gtahub.st/velmourcnikita/architella-emu/releases/latest".to_owned(),
         }
     }
 }
-pub const ASSET_NAME: &str = "vodka-win64.zip";
+pub const ASSET_NAME: &str = "architella-emu-win64.zip";
+/// Accepted so existing release assets keep working after the rename.
+const LEGACY_ASSET_NAME: &str = "vodka-win64.zip";
 pub const CHECKSUMS_NAME: &str = "SHA256SUMS.txt";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -251,7 +253,7 @@ fn http_client(timeout: Duration) -> Result<Client> {
     Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(timeout)
-        .user_agent(format!("VODKA-Launcher/{CURRENT_VERSION}"))
+        .user_agent(format!("Architella Emu-Launcher/{CURRENT_VERSION}"))
         .build()
         .context("Creating HTTP client for updater")
 }
@@ -299,7 +301,7 @@ fn check_source(source: Source) -> Result<UpdateInfo> {
     let name = source.name();
     let response = request
         .send()
-        .with_context(|| format!("Checking {name} for VODKA updates"))?;
+        .with_context(|| format!("Checking {name} for Architella Emu updates"))?;
     ensure!(
         response.status().is_success(),
         "{name} returned HTTP {}",
@@ -318,7 +320,10 @@ fn check_source(source: Source) -> Result<UpdateInfo> {
     let asset = release
         .assets
         .iter()
-        .find(|a| a.name.eq_ignore_ascii_case(ASSET_NAME));
+        .find(|a| {
+            a.name.eq_ignore_ascii_case(ASSET_NAME)
+                || a.name.eq_ignore_ascii_case(LEGACY_ASSET_NAME)
+        });
     let checksums = release
         .assets
         .iter()
@@ -400,13 +405,17 @@ fn download_verified_zip(
         sums_resp.status()
     );
     let sums_text = sums_resp.text().context("Reading SHA256SUMS.txt")?;
-    let expected_hash = parse_checksum(&sums_text, ASSET_NAME)
-        .with_context(|| format!("SHA256SUMS.txt did not contain a SHA-256 entry for {ASSET_NAME}"))?;
+    let asset_name = asset_url
+        .rsplit('/')
+        .next()
+        .context("The update URL has no file name")?;
+    let expected_hash = parse_checksum(&sums_text, asset_name)
+        .with_context(|| format!("SHA256SUMS.txt did not contain a SHA-256 entry for {asset_name}"))?;
 
     emit_progress(
         app,
         "downloading",
-        format!("Downloading VODKA v{}…", info.latest_version),
+        format!("Downloading Architella Emu v{}…", info.latest_version),
         0,
         info.asset_size,
     );
@@ -450,7 +459,7 @@ fn download_verified_zip(
             emit_progress(
                 app,
                 "downloading",
-                format!("Downloading VODKA v{}…", info.latest_version),
+                format!("Downloading Architella Emu v{}…", info.latest_version),
                 downloaded,
                 total,
             );
@@ -476,7 +485,7 @@ fn download_verified_zip(
     Ok(temp)
 }
 
-/// Relative path allowed to be extracted from a VODKA release archive.
+/// Relative path allowed to be extracted from a Architella Emu release archive.
 /// Never touches `data/`, `cache/`, runtime DLL folders, `launcher-config.json`, or game files.
 fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let normalized = raw.replace('\\', "/");
@@ -525,7 +534,7 @@ fn write_atomic_file(dest: &Path, bytes: &[u8]) -> Result<()> {
             if dest.exists() {
                 fs::remove_file(dest).with_context(|| {
                     format!(
-                        "Could not replace {} — close VODKA / the game before updating",
+                        "Could not replace {} — close Architella Emu / the game before updating",
                         dest.display()
                     )
                 })?;
@@ -625,7 +634,7 @@ fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u
     );
     ensure!(
         !installed_vodka_exe || launcher_bytes.is_some(),
-        "Downloaded VODKA release is missing vodka-launcher.exe"
+        "Downloaded Architella Emu release is missing vodka-launcher.exe"
     );
 
     // Replace vodka.exe first so if an external game process holds a lock we abort cleanly
@@ -666,11 +675,11 @@ fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u
     Ok((launcher_bytes, installed_vodka_exe))
 }
 
-/// Download, SHA-256 verify, extract, self-replace, and relaunch VODKA from the latest GitHub Release.
+/// Download, SHA-256 verify, extract, self-replace, and relaunch Architella Emu from the latest GitHub Release.
 pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path) -> Result<UpdateInfo> {
     let info = check()?;
     if !info.update_available {
-        bail!("VODKA v{} is already up to date", info.current_version);
+        bail!("Architella Emu v{} is already up to date", info.current_version);
     }
 
     let current_exe = std::env::current_exe().context("Locating current launcher executable")?;
@@ -679,12 +688,12 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path) -> Res
             .parent()
             .map(Path::to_owned)
             .or_else(|| current_exe.parent().map(Path::to_owned))
-            .context("Could not determine VODKA install directory")?
+            .context("Could not determine Architella Emu install directory")?
     } else {
         current_exe
             .parent()
             .map(Path::to_owned)
-            .context("Could not determine VODKA install directory")?
+            .context("Could not determine Architella Emu install directory")?
     };
 
     let client = http_client(Duration::from_secs(300))?;
@@ -709,7 +718,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path) -> Res
     emit_progress(
         app,
         "installing",
-        format!("Installing VODKA v{}…", info.latest_version),
+        format!("Installing Architella Emu v{}…", info.latest_version),
         0,
         None,
     );
@@ -744,7 +753,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path) -> Res
     emit_progress(
         app,
         "restarting",
-        format!("Updated to v{} — restarting VODKA…", info.latest_version),
+        format!("Updated to v{} — restarting Architella Emu…", info.latest_version),
         0,
         None,
     );
@@ -826,11 +835,13 @@ mod tests {
     #[test]
     fn parses_sha256sums_lines() {
         let hash = "6d8e088e9e26c112fccf49f4655b974637f537947412da59fe8942ec71a720ae";
-        let text = format!("# release sums\n{hash}  vodka-win64.zip\n");
+        let text = format!("# release sums\n{hash}  architella-emu-win64.zip\n");
         assert_eq!(parse_checksum(&text, ASSET_NAME).as_deref(), Some(hash));
-        let star = format!("{} *dist/vodka-win64.zip\n", hash.to_uppercase());
+        let star = format!("{} *dist/architella-emu-win64.zip\n", hash.to_uppercase());
         assert_eq!(parse_checksum(&star, ASSET_NAME).as_deref(), Some(hash));
-        assert_eq!(parse_checksum("badhash  vodka-win64.zip", ASSET_NAME), None);
+        assert_eq!(parse_checksum("badhash  architella-emu-win64.zip", ASSET_NAME), None);
+        let legacy = format!("{hash}  vodka-win64.zip\n");
+        assert_eq!(parse_checksum(&legacy, LEGACY_ASSET_NAME).as_deref(), Some(hash));
     }
 
     #[test]
@@ -897,7 +908,7 @@ mod tests {
             let mut zw = zip::ZipWriter::new(f);
             let opts = SimpleFileOptions::default();
             zw.start_file("vodka.exe", opts).unwrap();
-            zw.write_all(b"NEW-VODKA-CORE").unwrap();
+            zw.write_all(b"NEW-Architella Emu-CORE").unwrap();
             zw.start_file("vodka-launcher.exe", opts).unwrap();
             zw.write_all(b"NEW-LAUNCHER").unwrap();
             zw.start_file("shader-replace/0123456789abcdef.pixel.dxil", opts)
@@ -915,7 +926,7 @@ mod tests {
             apply_archive(File::open(&zip_path).unwrap(), dir.path()).unwrap();
         assert!(installed_vodka);
         assert_eq!(launcher.as_deref(), Some(b"NEW-LAUNCHER".as_slice()));
-        assert_eq!(fs::read(dir.path().join("vodka.exe")).unwrap(), b"NEW-VODKA-CORE");
+        assert_eq!(fs::read(dir.path().join("vodka.exe")).unwrap(), b"NEW-Architella Emu-CORE");
         assert_eq!(
             fs::read(dir.path().join("shader-replace/0123456789abcdef.pixel.dxil")).unwrap(),
             b"SHADER"
@@ -934,12 +945,12 @@ mod tests {
     #[test]
     fn allowed_github_hosts_rejects_untrusted_urls() {
         assert!(allowed_update_url(
-            "https://github.com/skuza-oss/vodka/releases/download/v0.2.0/vodka-win64.zip"
+            "https://github.com/velmourcnikita/architella-emu/releases/download/v0.2.0/vodka-win64.zip"
         ));
         assert!(allowed_update_url(
             "https://objects.githubusercontent.com/abc/vodka-win64.zip"
         ));
-        assert!(!allowed_update_url("http://github.com/skuza-oss/vodka"));
+        assert!(!allowed_update_url("http://github.com/velmourcnikita/architella-emu"));
         assert!(allowed_update_url(
             "https://git.gtahub.st/attachments/0b5a598c-ceb8-453a-b96b-795148bcf850"
         ));

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Architella Emu: a Windows D3D12 compatibility layer and launcher for Xbox Series titles.">
+  <title>Architella Emu</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="#top" aria-label="Architella Emu home">
+      <span class="wordmark-glyph" aria-hidden="true">AE</span>
+      <span>Architella Emu</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#requirements">Requirements</a>
+      <a href="#performance">Performance</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="https://github.com/velmourcnikita/architella-emu">Source</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Windows x64 · D3D12 · GPL-3.0-or-later</p>
+      <h1>Run Xbox Series titles<br>on your own GPU.</h1>
+      <p class="lede">Architella Emu is a fork of VODKA: a shader translator, descriptor and memory manager, and a launcher that keeps the PC side out of your way.</p>
+      <div class="actions">
+        <a class="button primary" id="download" href="https://github.com/velmourcnikita/architella-emu/releases/latest">Fetching latest release…</a>
+        <a class="button" href="#quickstart">Quick start</a>
+      </div>
+      <p class="release-meta" id="release-meta">Latest release from GitHub Releases.</p>
+    </section>
+
+    <section id="requirements">
+      <h2>System requirements</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th scope="row">OS</th><td>Windows 10 / 11, 64-bit</td></tr>
+            <tr><th scope="row">GPU</th><td>NVIDIA GeForce RTX; DirectX 12 with hardware ray tracing (DXR)</td></tr>
+            <tr><th scope="row">CPU</th><td>x86-64-v3 with AVX2 (builds target <code>x86-64-v3</code>)</td></tr>
+            <tr><th scope="row">Runtime</th><td>Direct3D 12 Agility SDK, Microsoft Edge WebView2 (launcher)</td></tr>
+            <tr><th scope="row">Input</th><td>Xbox, PlayStation and most PC controllers, or native mouse and keyboard</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">AMD and Intel GPUs are not supported. The shader compiler paths are tested on NVIDIA only.</p>
+    </section>
+
+    <section id="performance">
+      <h2>Performance</h2>
+      <p class="section-lede">Upstream VODKA measurements, RTX 3070 8 GB + Ryzen 5 7600, Series S preset, 1920×1080, DLSS Quality, hardware RT on, warm caches. Full tables and method are in the repository README.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Benchmark</th><th scope="col">VODKA v0.4.0</th><th scope="col">LarpCity v1.2.6-rc.2</th><th scope="col">Delta</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">City, 120 s median</th><td>30.4 fps / 33.0 ms</td><td>25.4 fps / 39.4 ms</td><td class="gain">+19.7%</td></tr>
+            <tr><th scope="row">City, 1% low</th><td>23.4 fps / 42.8 ms</td><td>20.4 fps / 49.1 ms</td><td class="gain">+14.7%</td></tr>
+            <tr><th scope="row">City, CPU frame prep</th><td>3.9 ms</td><td>6.3 ms</td><td class="gain">−38.1%</td></tr>
+            <tr><th scope="row">Prologue, peak VRAM</th><td>6,122 MB</td><td>6,414 MB</td><td class="gain">−292 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Numbers are upstream VODKA results, not a promise for this fork. Re-run the benchmarks on your hardware.</p>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quick start</h2>
+      <div class="columns">
+        <div>
+          <h3>GUI</h3>
+          <ol>
+            <li>Download <code>architella-emu-win64.zip</code> and <code>SHA256SUMS.txt</code> from the release.</li>
+            <li>Verify: <code>Get-FileHash -Algorithm SHA256 .\architella-emu-win64.zip</code></li>
+            <li>Extract outside your game folder and start <code>vodka-launcher.exe</code>.</li>
+            <li>Point the launcher at your game folder and at <code>vodka.exe</code>, then press Play.</li>
+          </ol>
+          <p class="note">The launcher needs Edge WebView2. Existing <code>LARP_*</code> variables still work.</p>
+        </div>
+        <div>
+          <h3>CLI</h3>
+          <pre><code>.\vodka.exe run 'F:\Games\Title\game_scarlett_master.exe' \
+  --execute --console series-s
+
+.\vodka.exe prepare-shaders 'F:\Games\Title' --pipelines
+.\vodka.exe config</code></pre>
+          <p class="note">First launch compiles shaders and can take several minutes. Keep the cache folder for updates.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Architella Emu — fork of <a href="https://github.com/skuza-oss/vodka">VODKA</a> by skuza.</span>
+    <span>GPL-3.0-or-later. Upstream notices preserved.</span>
+  </footer>
+</body>
+</html>

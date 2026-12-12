@@ -232,7 +232,7 @@ fn resolution((rx, ry): (u32, u32), (uw, uh): (u32, u32), pool_px: Option<u64>, 
     // 4K output at 2/3; past that grow it with the pixel count (7680x4320: a 59 MB target failed in it, int3 at
     // +0x2219650; 3440x1440 rendered natively failed there too).
     let heap = |row: usize| 0x6186250 + row + 8 + 2 * 8;
-    // VODKA (`hosted`): its own capacities patch these heap rows, the page pool's count and the back buffers' block from
+    // Architella Emu (`hosted`): its own capacities patch these heap rows, the page pool's count and the back buffers' block from
     // the output it was given, at sites it checks against the stock bytes; patching them here first would make those
     // checks fail and leave the smaller sizes. Only the resolution, aspect and UI patches below are made then.
     if !hosted {
@@ -273,7 +273,7 @@ fn resolution((rx, ry): (u32, u32), (uw, uh): (u32, u32), pool_px: Option<u64>, 
     p.push((0x1de411f, hex("490f44c7490f44f6"), hex("4c89f8904c89f690")));
     // Series S (eax) also keeps its UI plane's two buffers there (UI size; 5120x2160 at 2560x1080 failed in 82 MB).
     // Targets are padded (a 3440x1440 one takes 3456x1536): 8 bytes/px ran out at 3440x1440, so 12.
-    // VODKA (`hosted`) sizes this block itself (apps/larp hooks' backbuffer_budget).
+    // Architella Emu (`hosted`) sizes this block itself (apps/larp hooks' backbuffer_budget).
     if !hosted {
         let mut pool_s = (((rx as u64 * ry as u64 + uw as u64 * uh as u64) * 12 + 0x200000 + 0xffff) & !0xffff).max(0x5200000) as u32;
         let mut pool_x = if pool > 0x4000000 { pool.max(0x5200000) } else { 0x4000000 };
@@ -1005,7 +1005,7 @@ fn peek(addr: usize, n: usize) -> Option<Vec<u8>> {
     (ok != 0 && got == n).then_some(v)
 }
 
-/// VODKA: whether the patcher's writes may still land, for a host that has to size memory from the outcome
+/// Architella Emu: whether the patcher's writes may still land, for a host that has to size memory from the outcome
 /// ([`settle`]). The patcher claims it before its first write; a host that settles first closes it.
 pub(crate) struct Gate(std::sync::atomic::AtomicU8);
 
@@ -1065,7 +1065,7 @@ pub(crate) static GATE: Gate = Gate::new();
 
 pub fn memory_patcher(o: Options) {
     let start = std::time::Instant::now();
-    // VODKA: built into vodka.exe, whose own image is large enough to look like a candidate; skip it.
+    // Architella Emu: built into vodka.exe, whose own image is large enough to look like a candidate; skip it.
     let own = unsafe { crate::sys::GetModuleHandleW(std::ptr::null()) } as usize;
     let (mut hud_mem, mut hud_tried): (Option<(usize, usize)>, bool) = (None, false); // (image base, stub page)
     let (mut pages_mem, mut pages_tried): (Option<(usize, usize)>, bool) = (None, false); // (image base, page array)
@@ -1100,7 +1100,7 @@ pub fn memory_patcher(o: Options) {
                     if hud_mem.is_none() { eprintln!("uw: no memory near the game for the HUD scale"); }
                 }
                 let hud_at = hud_mem.filter(|h| h.0 == base).map(|h| h.1 - base);
-                // VODKA (`hosted`) grows the page pool itself.
+                // Architella Emu (`hosted`) grows the page pool itself.
                 if !pages_tried && !o.hosted && pool_px(&o).is_some() && read(0x1d488b1, 5) == Some(hex("be602c0000")) {
                     pages_tried = true;
                     pages_mem = alloc_near(base, &read, PAGES_MEM).map(|m| (base, m));
@@ -1121,7 +1121,7 @@ pub fn memory_patcher(o: Options) {
                     if o.disable_upscaling == DisableUpscaling::Full && list.iter().any(|(at, _, _)| *at == 0x007e_9421 || *at == 0x028e_f69a) {
                         eprintln!("uw: disable_upscaling = full: disabled active FSR_4K/upscaler patch in memory");
                     }
-                    // VODKA: nothing between begin and finish but the writes (a host settling waits for finish).
+                    // Architella Emu: nothing between begin and finish but the writes (a host settling waits for finish).
                     if !GATE.begin() {
                         eprintln!("uw: the host went on without the patches; none made");
                         return;
