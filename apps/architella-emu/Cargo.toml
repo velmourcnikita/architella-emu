@@ -1,5 +1,5 @@
 [package]
-name = "larp"
+name = "architella-emu"
 description = "Command-line front end: inspect, census, convert, run."
 version.workspace = true
 edition.workspace = true
@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "vodka"
+name = "architella-emu"
 path = "src/main.rs"
 
 [dependencies]

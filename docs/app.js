@@ -14,7 +14,7 @@ async function loadLatestRelease() {
     const release = await response.json();
     const asset =
       release.assets?.find((item) => item.name === 'architella-emu-win64.zip') ??
-      release.assets?.find((item) => item.name === 'vodka-win64.zip');
+      release.assets?.find((item) => item.name === 'architella-emu-win64.zip');
 
     button.textContent = asset ? `Download ${release.tag_name}` : `Open ${release.tag_name}`;
     button.href = asset?.browser_download_url ?? release.html_url ?? FALLBACK;

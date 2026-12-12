@@ -28,7 +28,7 @@ pub enum Target {
     /// A field of the title's settings block, at this offset.
     Field { at: usize, kind: Kind },
     /// The render size while an upscaler of ours answers the title's, as
-    /// a part of the output size (`apps/larp` `fsr_render_size`).
+    /// a part of the output size (`apps/architella-emu` `fsr_render_size`).
     UpscalerScale,
     /// The driver's low latency mode (`larp_gpu::reflex`): 0 off, 1 on,
     /// 2 on with boost.
@@ -135,7 +135,7 @@ pub enum ScreenEffect {
     DepthOfField,
     /// The vignette of the final composite (`larp_gpu::shader_cache`).
     Vignette,
-    /// The darker vignette when aiming or moving fast (`apps/larp` `hooks::aim_vignette`).
+    /// The darker vignette when aiming or moving fast (`apps/architella-emu` `hooks::aim_vignette`).
     AimVignette,
     /// The screen gradient behind the dark screen edges, in the composite and the
     /// local-exposure grid (`larp_gpu::shader_cache`).
@@ -364,7 +364,7 @@ pub const SETTINGS: &[Setting] = &[
         // setting as it is). rdev_init makes the window and the back
         // buffers at the config's size, once; nothing makes the back
         // buffers again for a changed size. The 16:10 sizes are not in
-        // that list: `apps/larp` starts `larp-ultrawide`'s any-resolution
+        // that list: `apps/architella-emu` starts `larp-ultrawide`'s any-resolution
         // patches for them, which put the size in the list and give the
         // camera, the UI and the render pools its aspect.
         target: Target::OutputSize { width_at: 0x654, height_at: 0x658 },
@@ -499,7 +499,7 @@ pub const SETTINGS: &[Setting] = &[
         key: "frame_generator",
         page: Page::Picture,
         label: "Frame generator",
-        about: "What generates the pictures between the title's frames: NVIDIA DLSS frame generation (Streamline; RTX 40/50 or MFG-Unlocker), AMD FSR (2x on any card), or Intel XeSS (2x on NVIDIA/AMD, 2x-4x on Intel Arc; libxess_fg.dll + libxell.dll in xess\\ beside vodka.exe; takes effect on restart).",
+        about: "What generates the pictures between the title's frames: NVIDIA DLSS frame generation (Streamline; RTX 40/50 or MFG-Unlocker), AMD FSR (2x on any card), or Intel XeSS (2x on NVIDIA/AMD, 2x-4x on Intel Arc; libxess_fg.dll + libxell.dll in xess\\ beside architella-emu.exe; takes effect on restart).",
         target: Target::FrameGenerator,
         choices: &[c("dlss", 1.0), c("fsr", 2.0), c("xess", 3.0)],
         when: When::Now,

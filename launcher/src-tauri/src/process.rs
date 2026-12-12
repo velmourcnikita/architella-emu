@@ -151,7 +151,7 @@ fn warn_foreign_shaders(config: &Config, root: &Path, output: &mut Output) {
 }
 
 /// Silently ensures the NVIDIA driver shader-heap profile is registered for
-/// `vodka.exe` before launching Play; prompts UAC once only when exit code 2
+/// `architella-emu.exe` before launching Play; prompts UAC once only when exit code 2
 /// indicates the profile needs administrator privileges to be created/updated.
 fn ensure_nvprofile(exe: &Path, root: &Path, output: &mut Output) {
     let is_nvidia = crate::hardware::detect()
@@ -316,7 +316,7 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
     let paths = &config.paths;
     ensure!(
         !config::is_launcher_exe(&paths.larp_exe),
-        "Architella Emu Executable is set to vodka-launcher.exe (the launcher itself). Select vodka.exe in Settings -> Game & Paths."
+        "Architella Emu Executable is set to architella-launcher.exe (the launcher itself). Select architella-emu.exe in Settings -> Game & Paths."
     );
     let mut child = command(&paths.larp_exe);
     child.current_dir(root);
@@ -350,7 +350,7 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
     let shader_replace = if !paths.shader_replace.as_os_str().is_empty() {
         if !paths.shader_replace.is_dir() {
             anyhow::bail!(
-                "The configured shader-replace folder does not exist: {}. Extract the full vodka-win64.zip archive or fix Shader Replacements in Settings -> Advanced.",
+                "The configured shader-replace folder does not exist: {}. Extract the full architella-emu-win64.zip archive or fix Shader Replacements in Settings -> Advanced.",
                 paths.shader_replace.display()
             );
         }
@@ -362,7 +362,7 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
     };
     let Some(dir) = shader_replace else {
         anyhow::bail!(
-            "Missing 'shader-replace' folder next to vodka.exe ({}). Extract the full vodka-win64.zip archive (including the shader-replace folder) into one folder, not just the .exe files.",
+            "Missing 'shader-replace' folder next to architella-emu.exe ({}). Extract the full architella-emu-win64.zip archive (including the shader-replace folder) into one folder, not just the .exe files.",
             root.join("shader-replace").display()
         );
     };
@@ -658,7 +658,7 @@ impl Runner {
             if let Some(child) = active.child.as_mut()
                 && child.try_wait()?.is_none()
             {
-                child.kill().context("Stopping vodka.exe")?;
+                child.kill().context("Stopping architella-emu.exe")?;
             }
         }
         Ok(())
@@ -831,7 +831,7 @@ impl Runner {
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs();
-        let mut child = command.spawn().context("Starting vodka.exe")?;
+        let mut child = command.spawn().context("Starting architella-emu.exe")?;
         let pid = child.id();
         let stdout = child.stdout.take().unwrap();
         let stderr = child.stderr.take().unwrap();
@@ -1135,7 +1135,7 @@ fn diagnose_cpp_exception(kind: Kind, crash_tail: &str) -> String {
     let hint = if lower.contains("887a0005") || lower.contains("887a0006") || lower.contains("887a0007") {
         "The GPU driver reset: run Apply NVIDIA Profile in Settings -> Advanced, use Series S on 8 GB cards, and close browsers and overlays."
     } else if lower.contains("d3d12 xdxr error") || lower.contains("887e0003") {
-        "D3D12 / Agility SDK initialization failed: open Runtimes -> verify Direct3D 12 Agility SDK, set vodka.exe to High Performance NVIDIA GPU in Windows Graphics Settings, and close overlays (RivaTuner/MSI Afterburner)."
+        "D3D12 / Agility SDK initialization failed: open Runtimes -> verify Direct3D 12 Agility SDK, set architella-emu.exe to High Performance NVIDIA GPU in Windows Graphics Settings, and close overlays (RivaTuner/MSI Afterburner)."
     } else if lower.contains("8007000e") || lower.contains("bad_alloc") || lower.contains("out of memory") {
         "Windows ran out of memory: set your pagefile to System Managed and close other heavy apps."
     } else if lower.contains("sl.") || lower.contains("mfgunlocker") || lower.contains("nvngx") {
@@ -1178,7 +1178,7 @@ mod tests {
     fn crash_record_is_scoped_to_this_process_and_launch() {
         let log = format!(
             "unix time 17, process 42\nlarp: panic on thread \"worker\": os error 1455\n\
-             unix time 19, process 42\nlarp: unhandled exception 0xc000001d at vodka.exe+0x28589f\n{}\
+             unix time 19, process 42\nlarp: unhandled exception 0xc000001d at architella-emu.exe+0x28589f\n{}\
              unix time 20, process 142\nlarp: host GPU failure: device removed\n",
             "  #1  other.dll+0x1\n".repeat(40)
         );
@@ -1192,9 +1192,9 @@ mod tests {
     #[test]
     fn illegal_instruction_only_reports_a_matching_site() {
         let code = Some(0xC000_001D_u32 as i32);
-        let tail = "larp: unhandled exception 0xc000001d at vodka.exe+0x28589f (code 07 85 e9)";
+        let tail = "larp: unhandled exception 0xc000001d at architella-emu.exe+0x28589f (code 07 85 e9)";
         let message = diagnose_run(Kind::Play, code, None, tail);
-        assert!(message.contains("illegal instruction (0xC000001D) at vodka.exe+0x28589f"));
+        assert!(message.contains("illegal instruction (0xC000001D) at architella-emu.exe+0x28589f"));
         assert!(!message.contains("07 85"));
         for invalid in [
             String::new(),
@@ -1292,7 +1292,7 @@ mod tests {
         let mut config = Config {
             paths: config::Paths {
                 game_dir: game.clone(),
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("architella-emu.exe"),
                 data_dir: root.join("data"),
                 cache_dir: root.join("cache"),
                 bindings: root.join("moved").join("bindings.ini"),
@@ -1334,7 +1334,7 @@ mod tests {
         let mut config = Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("architella-emu.exe"),
                 data_dir: temp.path().join("data"),
                 cache_dir: temp.path().join("cache"),
                 ..Default::default()
@@ -1457,7 +1457,7 @@ mod tests {
         let mut config = Config {
             paths: config::Paths {
                 game_dir: game,
-                larp_exe: root.join("vodka.exe"),
+                larp_exe: root.join("architella-emu.exe"),
                 data_dir: temp.path().join("data"),
                 cache_dir: temp.path().join("cache"),
                 ..Default::default()

@@ -17,7 +17,7 @@ pub struct Function {
 }
 
 /// Streamed buffers on the card as pieces of the layer's buffers
-/// (`larp_gpu` `pieces`, `apps/larp` `pieces.rs`): the title functions
+/// (`larp_gpu` `pieces`, `apps/architella-emu` `pieces.rs`): the title functions
 /// that give a buffer object its GPU address or read one, replaced whole
 /// (each with its first instructions, compared before the replacement's
 /// jump is written over them), the loads of +0x18 as a GPU address
@@ -394,7 +394,7 @@ pub struct UpscalerMode {
 
 /// The textures the card writes and the title's CPU reads by address
 /// (`larp_gpu` `copyback::buffers`): the title functions
-/// `apps/larp` `copyback.rs` replaces whole (each with its first
+/// `apps/architella-emu` `copyback.rs` replaces whole (each with its first
 /// instructions, compared before the replacement's jump is written), the
 /// query step's call it retargets, the title functions and globals the
 /// replacements use, and the points where the diagnostics check judges the
@@ -1124,7 +1124,7 @@ pub struct RecordPool {
 
 /// TEMPORARY (phone audio): the title's speech functions, detoured in a
 /// diagnostics build to log each line played and each change of a speech
-/// sound's prepare result (`apps/larp` `hooks.rs` `speech`).
+/// sound's prepare result (`apps/architella-emu` `hooks.rs` `speech`).
 #[derive(Debug, Clone, Copy)]
 pub struct Speech {
     /// `aud_speech_line_play_q(line, params) -> byte`: `line+48` points at
@@ -1219,7 +1219,7 @@ pub struct Hooks {
     /// A leaf, and the one place every streamed texture's band is chosen:
     /// its five callers are the entity, sized, type-2 and drawable request
     /// paths, which cap the result by the view afterwards.
-    /// Replaced whole (`apps/larp` `hooks.rs`
+    /// Replaced whole (`apps/architella-emu` `hooks.rs`
     /// `stream_band`).
     pub stream_band: Option<Function>,
     pub settings: Option<SettingsManager>,
@@ -1252,7 +1252,7 @@ pub struct Hooks {
     /// earlier is followed by a new one. With 100h the constants lie on
     /// 256 bytes, which a constant buffer view on the PC must.
     pub constant_alignments: &'static [usize],
-    /// The aim and speed vignette's two blocks (`apps/larp` `hooks.rs` `aim_vignette`).
+    /// The aim and speed vignette's two blocks (`apps/architella-emu` `hooks.rs` `aim_vignette`).
     pub aim_vignette: Option<AimVignette>,
     pub population: Option<Population>,
 }
@@ -2155,7 +2155,7 @@ pub struct FirstPerson {
     pub view_mode_at: usize,
 }
 
-/// Dynamic weather progression and seasonal schedule fixes (`apps/larp`
+/// Dynamic weather progression and seasonal schedule fixes (`apps/architella-emu`
 /// `weather.rs`). Ported from sov87/larp-weather-fix & LarpCity PR #3715
 /// (maxdoorman, GPL-3.0-or-later).
 #[derive(Debug, Clone, Copy)]
@@ -2176,7 +2176,7 @@ pub struct Weather {
     pub story_stages: [(u32, u32, u32); 5],
 }
 
-/// Title functions called by `apps/larp/src/weather.rs`, by offset in the image.
+/// Title functions called by `apps/architella-emu/src/weather.rs`, by offset in the image.
 #[derive(Debug, Clone, Copy)]
 pub struct WeatherCalls {
     pub lock_mutex: usize,
@@ -2198,7 +2198,7 @@ pub struct WeatherCalls {
     pub days_since_year: usize,
 }
 
-/// Title globals read or updated by `apps/larp/src/weather.rs`, by offset in the image.
+/// Title globals read or updated by `apps/architella-emu/src/weather.rs`, by offset in the image.
 #[derive(Debug, Clone, Copy)]
 pub struct WeatherGlobals {
     pub story_cond_slots: usize,
@@ -2233,7 +2233,7 @@ pub struct WeatherGlobals {
     pub active_season_idx: usize,
 }
 
-/// The darker vignette when aiming or moving fast (the `aim_vignette` option, `apps/larp`
+/// The darker vignette when aiming or moving fast (the `aim_vignette` option, `apps/architella-emu`
 /// `hooks.rs` `aim_vignette`). title+0x49_6970 applies the exposure spot meter's modifiers by
 /// the camera's state: `SPOTMETER_aiming` when aiming and `SPOTMETER_fast` (or
 /// `_vignettefix`) when moving fast. Each brings a black vignette and moves the spot the

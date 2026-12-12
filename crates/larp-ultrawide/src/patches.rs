@@ -273,7 +273,7 @@ fn resolution((rx, ry): (u32, u32), (uw, uh): (u32, u32), pool_px: Option<u64>, 
     p.push((0x1de411f, hex("490f44c7490f44f6"), hex("4c89f8904c89f690")));
     // Series S (eax) also keeps its UI plane's two buffers there (UI size; 5120x2160 at 2560x1080 failed in 82 MB).
     // Targets are padded (a 3440x1440 one takes 3456x1536): 8 bytes/px ran out at 3440x1440, so 12.
-    // Architella Emu (`hosted`) sizes this block itself (apps/larp hooks' backbuffer_budget).
+    // Architella Emu (`hosted`) sizes this block itself (apps/architella-emu hooks' backbuffer_budget).
     if !hosted {
         let mut pool_s = (((rx as u64 * ry as u64 + uw as u64 * uh as u64) * 12 + 0x200000 + 0xffff) & !0xffff).max(0x5200000) as u32;
         let mut pool_x = if pool > 0x4000000 { pool.max(0x5200000) } else { 0x4000000 };
@@ -1065,7 +1065,7 @@ pub(crate) static GATE: Gate = Gate::new();
 
 pub fn memory_patcher(o: Options) {
     let start = std::time::Instant::now();
-    // Architella Emu: built into vodka.exe, whose own image is large enough to look like a candidate; skip it.
+    // Architella Emu: built into architella-emu.exe, whose own image is large enough to look like a candidate; skip it.
     let own = unsafe { crate::sys::GetModuleHandleW(std::ptr::null()) } as usize;
     let (mut hud_mem, mut hud_tried): (Option<(usize, usize)>, bool) = (None, false); // (image base, stub page)
     let (mut pages_mem, mut pages_tried): (Option<(usize, usize)>, bool) = (None, false); // (image base, page array)
@@ -1334,7 +1334,7 @@ mod output_tests {
     fn output_dump() {
         let (at, old, new) = super::output(7680, 4320);
         assert_eq!((at, old.len(), new.len()), (0x224352b, 61, 61));
-        std::fs::write("/tmp/out_patch.bin", &new).unwrap();
+        std::fs::write(std::env::temp_dir().join("out_patch.bin"), &new).unwrap();
     }
 
     #[test]
@@ -1371,7 +1371,7 @@ mod pool_tests {
     }
 
     #[test]
-    fn hosted_leaves_the_capacities_to_vodka() {
+    fn hosted_leaves_the_capacities_to_architella() {
         // Stock bytes at every capacity site, so an unhosted run would patch them all.
         let read = |at: usize, n: usize| {
             Some(match at {

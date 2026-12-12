@@ -3,7 +3,7 @@
 Copies a GitHub release of Architella Emu to the git.gtahub.st mirror (Forgejo), which the launcher's updater uses when GitHub is down.
 
 .DESCRIPTION
-Pushes main and all tags to https://git.gtahub.st/skuza/vodka, creates the release for -Tag with the
+Pushes main and all tags to https://git.gtahub.st/velmourcnikita/architella-emu, creates the release for -Tag with the
 GitHub release's title and notes (unless it exists), and uploads architella-emu-win64.zip and SHA256SUMS.txt
 from -Dist. The SHA-256 of the zip is checked against SHA256SUMS.txt before anything is uploaded.
 
@@ -20,7 +20,7 @@ param(
     [string]$Dist = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist'),
     [string]$TokenFile = '',
     [string]$Owner = 'skuza',
-    [string]$Repo = 'vodka'
+    [string]$Repo = 'architella-emu'
 )
 $ErrorActionPreference = 'Stop'
 $token = if ($TokenFile) { (Get-Content -LiteralPath $TokenFile -Raw).Trim() } else { $env:GTAHUB_TOKEN }

@@ -1,7 +1,7 @@
 # Run with Windows PowerShell. Exercises the real packager without Cargo, DXC or NSIS.
 $ErrorActionPreference = 'Stop'
 $temp = [IO.Path]::GetTempPath()
-$fixture = Join-Path $temp ('vodka-package-' + [guid]::NewGuid().ToString('N'))
+$fixture = Join-Path $temp ('architella-package-' + [guid]::NewGuid().ToString('N'))
 $packager = Join-Path $fixture 'scripts\build-release.ps1'
 $target = Join-Path $fixture 'target'
 
@@ -34,7 +34,7 @@ try {
         'crates/larp-gpu/d3d12ma/LICENSE.txt', 'crates/larp-gpu/d3d12ma/NOTICES.txt')) {
         Set-FixtureFile $file 'fixture'
     }
-    $package = 'name = "larp-launcher"' + "`n" + 'version = "1.2.3"'
+    $package = 'name = "architella-launcher"' + "`n" + 'version = "1.2.3"'
     $lock = 'launcher/src-tauri/Cargo.lock'
     Set-FixtureFile 'launcher/src-tauri/Cargo.toml' "[package]`n$package"
     Set-FixtureFile $lock "version = 4`n[[package]]`n$package"
@@ -49,8 +49,8 @@ try {
         Set-FixtureFile "target/shader-replace/$shader.dxil" ('0' * 32)
     }
     $id = 'ARCHITELLA-BUILD-ID:aaaaaaaaaaaa-20260101000000;'
-    Set-FixtureFile 'target/x86_64-pc-windows-msvc/release/vodka.exe' $id
-    Set-FixtureFile 'target/launcher/release/larp-launcher.exe' $id
+    Set-FixtureFile 'target/x86_64-pc-windows-msvc/release/architella-emu.exe' $id
+    Set-FixtureFile 'target/launcher/release/architella-launcher.exe' $id
     & git.exe init --quiet $fixture
     if ($LASTEXITCODE) { throw 'Fixture git init failed.' }
     # Ignore only the baseline files and outputs. New inputs must remain visible.
@@ -83,8 +83,8 @@ try {
 
     Set-FixtureFile $lock ("[[package]]`n$package" -replace '1\.2\.3', '1.2.4')
     Assert-PackageFailure 'Versions disagree: .*Cargo\.lock=1\.2\.4'
-    Set-FixtureFile $lock ("[[package]]`n$package" -replace 'larp-launcher', 'other')
-    Assert-PackageFailure 'Expected one larp-launcher package'
+    Set-FixtureFile $lock ("[[package]]`n$package" -replace 'architella-launcher', 'other')
+    Assert-PackageFailure 'Expected one architella-launcher package'
     Set-FixtureFile $lock "[[package]]`n$package"
     Set-FixtureFile 'launcher/package.json' '{}'
     Assert-PackageFailure 'Versions disagree'

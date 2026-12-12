@@ -78,18 +78,18 @@
           <ol>
             <li>Download <code>architella-emu-win64.zip</code> and <code>SHA256SUMS.txt</code> from the release.</li>
             <li>Verify: <code>Get-FileHash -Algorithm SHA256 .\architella-emu-win64.zip</code></li>
-            <li>Extract outside your game folder and start <code>vodka-launcher.exe</code>.</li>
-            <li>Point the launcher at your game folder and at <code>vodka.exe</code>, then press Play.</li>
+            <li>Extract outside your game folder and start <code>architella-launcher.exe</code>.</li>
+            <li>Point the launcher at your game folder and at <code>architella-emu.exe</code>, then press Play.</li>
           </ol>
           <p class="note">The launcher needs Edge WebView2. Existing <code>LARP_*</code> variables still work.</p>
         </div>
         <div>
           <h3>CLI</h3>
-          <pre><code>.\vodka.exe run 'F:\Games\Title\game_scarlett_master.exe' \
+          <pre><code>.\architella-emu.exe run 'F:\Games\Title\game_scarlett_master.exe' \
   --execute --console series-s
 
-.\vodka.exe prepare-shaders 'F:\Games\Title' --pipelines
-.\vodka.exe config</code></pre>
+.\architella-emu.exe prepare-shaders 'F:\Games\Title' --pipelines
+.\architella-emu.exe config</code></pre>
           <p class="note">First launch compiles shaders and can take several minutes. Keep the cache folder for updates.</p>
         </div>
       </div>

@@ -4,7 +4,7 @@
 //! commit 2368fc4), vendored as a library instead of a drop-in `dxgi.dll`:
 //! `options`, `patches`, `tiles` and `window` are its code, unchanged apart
 //! from where `uw-options.ini` lives ([`sys::dll_dir`] now returns the folder
-//! given to [`start`]) and the patcher skipping `vodka.exe`'s own image, and [`start_at`] taking Architella Emu's Resolution option. Its `dxgi.dll` proxy, Wine check and test pad are left
+//! given to [`start`]) and the patcher skipping `architella-emu.exe`'s own image, and [`start_at`] taking Architella Emu's Resolution option. Its `dxgi.dll` proxy, Wine check and test pad are left
 //! out. Thanks to outcome for the mod.
 //!
 //! [`start`] reads (or creates) `uw-options.ini` in the given folder and

@@ -51,7 +51,7 @@ impl Source {
 }
 pub const ASSET_NAME: &str = "architella-emu-win64.zip";
 /// Accepted so existing release assets keep working after the rename.
-const LEGACY_ASSET_NAME: &str = "vodka-win64.zip";
+const LEGACY_ASSET_NAME: &str = "architella-emu-win64.zip";
 pub const CHECKSUMS_NAME: &str = "SHA256SUMS.txt";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -373,7 +373,7 @@ fn download_verified_zip(
     let asset_url = info
         .asset_url
         .as_deref()
-        .context("Release is missing vodka-win64.zip")?;
+        .context("Release is missing architella-emu-win64.zip")?;
     ensure!(
         allowed_update_url(asset_url),
         "Refusing download from an unknown host"
@@ -422,7 +422,7 @@ fn download_verified_zip(
     let mut response = client
         .get(asset_url)
         .send()
-        .context("Downloading vodka-win64.zip")?;
+        .context("Downloading architella-emu-win64.zip")?;
     ensure!(
         response.status().is_success(),
         "Update download returned HTTP {}",
@@ -486,7 +486,7 @@ fn download_verified_zip(
 }
 
 /// Relative path allowed to be extracted from a Architella Emu release archive.
-/// Never touches `data/`, `cache/`, runtime DLL folders, `launcher-config.json`, or game files.
+/// Never touches `data/`, `cache/`, runtime DLL folders, `architella-config.json`, or game files.
 fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let normalized = raw.replace('\\', "/");
     let trimmed = normalized.trim_start_matches("./");
@@ -506,7 +506,7 @@ fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let second = iter.next();
     match (first, second) {
         (
-            "vodka.exe" | "larp.exe" | "vodka-launcher.exe" | "LICENSE" | "README.md"
+            "architella-emu.exe" | "larp.exe" | "architella-launcher.exe" | "LICENSE" | "README.md"
             | "CHANGELOG.md",
             None,
         ) => Some(clean),
@@ -583,13 +583,13 @@ fn self_replace_executable(current_exe: &Path, new_bytes: &[u8]) -> Result<()> {
 }
 
 /// Extract validated payload entries from `archive_file` into `install_dir`.
-/// Returns any new `vodka-launcher.exe` bytes separately so the caller can perform
-/// self-replacement only after every non-launcher file (including `vodka.exe`) succeeds.
+/// Returns any new `architella-launcher.exe` bytes separately so the caller can perform
+/// self-replacement only after every non-launcher file (including `architella-emu.exe`) succeeds.
 fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u8>>, bool)> {
     let mut archive = ZipArchive::new(archive_file).context("Opening downloaded ZIP archive")?;
     let mut entries: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let mut launcher_bytes: Option<Vec<u8>> = None;
-    let mut installed_vodka_exe = false;
+    let mut installed_core_exe = false;
 
     for i in 0..archive.len() {
         let mut member = archive.by_index(i).context("Reading ZIP entry")?;
@@ -615,32 +615,35 @@ fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u
             "Archive member {} exceeded size limit",
             rel.display()
         );
-        if rel == Path::new("vodka.exe") || rel == Path::new("larp.exe") || rel == Path::new("vodka-launcher.exe") {
+        if rel == Path::new("architella-emu.exe")
+            || rel == Path::new("larp.exe")
+            || rel == Path::new("architella-launcher.exe")
+        {
             ensure!(!bytes.is_empty(), "Empty executable in update: {}", rel.display());
         }
-        if rel == Path::new("vodka-launcher.exe") {
+        if rel == Path::new("architella-launcher.exe") {
             launcher_bytes = Some(bytes);
         } else {
-            if rel == Path::new("vodka.exe") {
-                installed_vodka_exe = true;
+            if rel == Path::new("architella-emu.exe") {
+                installed_core_exe = true;
             }
             entries.push((rel, bytes));
         }
     }
 
     ensure!(
-        installed_vodka_exe || entries.iter().any(|(path, _)| path == Path::new("larp.exe")),
+        installed_core_exe || entries.iter().any(|(path, _)| path == Path::new("larp.exe")),
         "Downloaded release archive is missing the core executable"
     );
     ensure!(
-        !installed_vodka_exe || launcher_bytes.is_some(),
-        "Downloaded Architella Emu release is missing vodka-launcher.exe"
+        !installed_core_exe || launcher_bytes.is_some(),
+        "Downloaded Architella Emu release is missing architella-launcher.exe"
     );
 
-    // Replace vodka.exe first so if an external game process holds a lock we abort cleanly
+    // Replace architella-emu.exe first so if an external game process holds a lock we abort cleanly
     // before touching shader-replace/ or the launcher executable.
-    let core = if installed_vodka_exe { "vodka.exe" } else { "larp.exe" };
-    entries.sort_by_key(|(rel, _)| rel != Path::new(core));
+    let core = Path::new("architella-emu.exe");
+    entries.sort_by_key(|(rel, _)| rel != core);
 
     // Track shipped shader-replace/ files so retired .dxil/.views files left over from
     // older releases are pruned once the new release is written.
@@ -672,7 +675,7 @@ fn apply_archive(archive_file: File, install_dir: &Path) -> Result<(Option<Vec<u
         }
     }
 
-    Ok((launcher_bytes, installed_vodka_exe))
+    Ok((launcher_bytes, installed_core_exe))
 }
 
 /// Download, SHA-256 verify, extract, self-replace, and relaunch Architella Emu from the latest GitHub Release.
@@ -723,19 +726,19 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path) -> Res
         None,
     );
     let archive_file = temp.reopen().context("Reopening downloaded update archive")?;
-    let (launcher_bytes, installed_vodka_exe) = apply_archive(archive_file, &install_dir)?;
+    let (launcher_bytes, installed_core_exe) = apply_archive(archive_file, &install_dir)?;
     drop(temp);
 
-    // Migrate saved launcher-config.json from legacy larp.exe -> vodka.exe if applicable.
-    if installed_vodka_exe {
+    // Point the saved config at the newly installed core executable.
+    if installed_core_exe {
         if let Ok(mut cfg) = Config::load(base) {
             if crate::config::migrate_core_exe(&mut cfg.paths, Some(&install_dir)) {
                 let _ = cfg.save(base);
             }
         }
-        // Best-effort cleanup of stale larp.exe when vodka.exe is now installed alongside it.
+        // Remove the upstream larp.exe left by an older install.
         let legacy = install_dir.join("larp.exe");
-        if legacy.is_file() && install_dir.join("vodka.exe").is_file() {
+        if legacy.is_file() && install_dir.join("architella-emu.exe").is_file() {
             let _ = fs::remove_file(&legacy);
         }
     }
@@ -743,7 +746,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path) -> Res
     let mut relaunch_target = current_exe.clone();
     if let Some(new_launcher) = launcher_bytes {
         self_replace_executable(&current_exe, &new_launcher)?;
-        let canonical_launcher = install_dir.join("vodka-launcher.exe");
+        let canonical_launcher = install_dir.join("architella-launcher.exe");
         if canonical_launcher != current_exe {
             let _ = write_atomic_file(&canonical_launcher, &new_launcher);
             relaunch_target = canonical_launcher;
@@ -840,7 +843,7 @@ mod tests {
         let star = format!("{} *dist/architella-emu-win64.zip\n", hash.to_uppercase());
         assert_eq!(parse_checksum(&star, ASSET_NAME).as_deref(), Some(hash));
         assert_eq!(parse_checksum("badhash  architella-emu-win64.zip", ASSET_NAME), None);
-        let legacy = format!("{hash}  vodka-win64.zip\n");
+        let legacy = format!("{hash}  architella-emu-win64.zip\n");
         assert_eq!(parse_checksum(&legacy, LEGACY_ASSET_NAME).as_deref(), Some(hash));
     }
 
@@ -853,7 +856,7 @@ mod tests {
             (Some("new"), None),
         ] {
             let dir = tempfile::tempdir().unwrap();
-            let exe = dir.path().join("vodka.exe");
+            let exe = dir.path().join("architella-emu.exe");
             let readme = dir.path().join("README.md");
             fs::write(&exe, b"installed").unwrap();
             fs::write(&readme, b"original").unwrap();
@@ -863,11 +866,11 @@ mod tests {
             writer.start_file("README.md", options).unwrap();
             writer.write_all(b"update").unwrap();
             if let Some(bytes) = launcher {
-                writer.start_file("vodka-launcher.exe", options).unwrap();
+                writer.start_file("architella-launcher.exe", options).unwrap();
                 writer.write_all(bytes.as_bytes()).unwrap();
             }
             if let Some(bytes) = core {
-                writer.start_file("vodka.exe", options).unwrap();
+                writer.start_file("architella-emu.exe", options).unwrap();
                 writer.write_all(bytes.as_bytes()).unwrap();
             }
             assert!(apply_archive(writer.finish().unwrap(), dir.path()).is_err());
@@ -907,9 +910,9 @@ mod tests {
             let f = File::create(&zip_path).unwrap();
             let mut zw = zip::ZipWriter::new(f);
             let opts = SimpleFileOptions::default();
-            zw.start_file("vodka.exe", opts).unwrap();
+            zw.start_file("architella-emu.exe", opts).unwrap();
             zw.write_all(b"NEW-Architella Emu-CORE").unwrap();
-            zw.start_file("vodka-launcher.exe", opts).unwrap();
+            zw.start_file("architella-launcher.exe", opts).unwrap();
             zw.write_all(b"NEW-LAUNCHER").unwrap();
             zw.start_file("shader-replace/0123456789abcdef.pixel.dxil", opts)
                 .unwrap();
@@ -922,11 +925,11 @@ mod tests {
             zw.finish().unwrap();
         }
 
-        let (launcher, installed_vodka) =
+        let (launcher, installed_core) =
             apply_archive(File::open(&zip_path).unwrap(), dir.path()).unwrap();
-        assert!(installed_vodka);
+        assert!(installed_core);
         assert_eq!(launcher.as_deref(), Some(b"NEW-LAUNCHER".as_slice()));
-        assert_eq!(fs::read(dir.path().join("vodka.exe")).unwrap(), b"NEW-Architella Emu-CORE");
+        assert_eq!(fs::read(dir.path().join("architella-emu.exe")).unwrap(), b"NEW-Architella Emu-CORE");
         assert_eq!(
             fs::read(dir.path().join("shader-replace/0123456789abcdef.pixel.dxil")).unwrap(),
             b"SHADER"
@@ -945,17 +948,17 @@ mod tests {
     #[test]
     fn allowed_github_hosts_rejects_untrusted_urls() {
         assert!(allowed_update_url(
-            "https://github.com/velmourcnikita/architella-emu/releases/download/v0.2.0/vodka-win64.zip"
+            "https://github.com/velmourcnikita/architella-emu/releases/download/v0.2.0/architella-emu-win64.zip"
         ));
         assert!(allowed_update_url(
-            "https://objects.githubusercontent.com/abc/vodka-win64.zip"
+            "https://objects.githubusercontent.com/abc/architella-emu-win64.zip"
         ));
         assert!(!allowed_update_url("http://github.com/velmourcnikita/architella-emu"));
         assert!(allowed_update_url(
             "https://git.gtahub.st/attachments/0b5a598c-ceb8-453a-b96b-795148bcf850"
         ));
         assert!(!allowed_update_url("https://git.gtahub.st.evil.example/x.zip"));
-        assert!(!allowed_update_url("https://evil.example.com/vodka-win64.zip"));
+        assert!(!allowed_update_url("https://evil.example.com/architella-emu-win64.zip"));
     }
 
     /// Network: `cargo test -- --ignored mirror_release_is_usable`.

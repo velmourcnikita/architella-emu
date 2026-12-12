@@ -58,7 +58,7 @@ fn bootstrap(state: State<'_, Launcher>) -> Bootstrap {
         app_version: updater::CURRENT_VERSION.to_owned(),
         system_language: config::system_language(),
         config,
-        config_path: state.base.join("launcher-config.json"),
+        config_path: state.base.join("architella-config.json"),
         default_launch: LaunchOptions::default(),
         definitions: settings::definitions(),
         notice,
@@ -250,8 +250,8 @@ const COMMUNITY_LINKS: &[(&str, &str)] = &[
     ("nvidia-driver", "https://www.nvidia.com/en-us/geforce/drivers/"),
 ];
 
-/// The folder `vodka.exe` runs from (its runtimes, the MFG ini), or the
-/// launcher's own folder when vodka.exe is not chosen yet.
+/// The folder `architella-emu.exe` runs from (its runtimes, the MFG ini), or the
+/// launcher's own folder when architella-emu.exe is not chosen yet.
 fn runtime_root(state: &Launcher, config: &Config) -> PathBuf {
     process::runtime_dir(&config.paths.larp_exe).unwrap_or_else(|_| state.base.clone())
 }
@@ -332,7 +332,7 @@ fn open_logs(state: State<'_, Launcher>) -> Reply<()> {
 /// The build's identity (`build.rs`), kept in the executable as
 /// `ARCHITELLA-BUILD-ID:<id>;` for scripts/build-release.ps1 to check.
 #[used]
-static BUILD_ID: &str = concat!("ARCHITELLA-BUILD-ID:", env!("VODKA_BUILD_ID"), ";");
+static BUILD_ID: &str = concat!("ARCHITELLA-BUILD-ID:", env!("ARCHITELLA_BUILD_ID"), ";");
 
 fn main() {
     std::hint::black_box(BUILD_ID);
@@ -402,9 +402,9 @@ fn main() {
 /// The legacy marker is still accepted so existing portable installs keep
 /// their settings next to the executable.
 fn portable_directory(dir: &Path) -> bool {
-    dir.join("launcher-config.json").is_file()
+    dir.join("architella-config.json").is_file()
         || dir.join("architella-portable.txt").is_file()
-        || dir.join("vodka-portable.txt").is_file()
+        || dir.join("architella-portable.txt").is_file()
 }
 
 #[test]
@@ -415,14 +415,14 @@ fn portable_mode_accepts_a_marker_or_an_existing_configuration() {
     let marker = dir.join("architella-portable.txt");
     fs::write(&marker, b"").unwrap();
     assert!(portable_directory(dir));
-    assert!(!dir.join("launcher-config.json").exists());
+    assert!(!dir.join("architella-config.json").exists());
     fs::remove_file(&marker).unwrap();
-    let legacy = dir.join("vodka-portable.txt");
+    let legacy = dir.join("architella-portable.txt");
     fs::write(&legacy, b"").unwrap();
     assert!(portable_directory(dir));
     fs::remove_file(&legacy).unwrap();
     fs::create_dir(&marker).unwrap();
     assert!(!portable_directory(dir));
-    fs::write(dir.join("launcher-config.json"), b"{}").unwrap();
+    fs::write(dir.join("architella-config.json"), b"{}").unwrap();
     assert!(portable_directory(dir));
 }

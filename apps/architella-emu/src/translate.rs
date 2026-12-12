@@ -1126,7 +1126,7 @@ mod tests {
     #[test]
     fn scan_revisits_only_shader_files_and_keeps_duplicate_sources_as_fallbacks() -> std::io::Result<()> {
         let nonce = std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos();
-        let root = std::env::temp_dir().join(format!("vodka-scan-{}-{nonce}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("architella-scan-{}-{nonce}", std::process::id()));
         std::fs::create_dir(&root)?;
         let mut shader = [0u8; 32];
         shader[..4].copy_from_slice(b"DXBC");
@@ -1159,7 +1159,7 @@ mod tests {
     #[test]
     fn scan_finds_packed_shaders_in_nested_files() -> std::io::Result<()> {
         let nonce = std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos();
-        let root = std::env::temp_dir().join(format!("vodka-packed-{}-{nonce}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("architella-packed-{}-{nonce}", std::process::id()));
         let dir = root.join("nested");
         std::fs::create_dir_all(&dir)?;
         let path = dir.join("archive");

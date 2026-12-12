@@ -199,10 +199,8 @@ impl Config {
             .filter(|dir| !dir.as_os_str().is_empty())
             .flat_map(|dir| {
                 [
-                    dir.join("vodka.exe"),
-                    dir.join("bin").join("vodka.exe"),
-                    dir.join("larp.exe"),
-                    dir.join("bin").join("larp.exe"),
+                    dir.join("architella-emu.exe"),
+                    dir.join("bin").join("architella-emu.exe"),
                 ]
             })
             .find(|file| file.is_file())
@@ -237,7 +235,7 @@ impl Config {
     }
 
     pub fn load(base: &Path) -> Result<Self> {
-        let path = base.join("launcher-config.json");
+        let path = base.join("architella-config.json");
         match fs::read(&path) {
             Ok(bytes) => {
                 let mut config: Self = serde_json::from_slice(&bytes)
@@ -277,7 +275,7 @@ impl Config {
         self.validate()?;
         let mut bytes = serde_json::to_vec_pretty(self)?;
         bytes.push(b'\n');
-        settings::atomic_write(&base.join("launcher-config.json"), &bytes)
+        settings::atomic_write(&base.join("architella-config.json"), &bytes)
     }
 
     pub fn validate(&self) -> Result<()> {
@@ -407,10 +405,7 @@ pub fn is_launcher_exe(path: &Path) -> bool {
     let by_name = path
         .file_name()
         .and_then(|n| n.to_str())
-        .is_some_and(|n| {
-            n.eq_ignore_ascii_case("vodka-launcher.exe")
-                || n.eq_ignore_ascii_case("larp-launcher.exe")
-        });
+        .is_some_and(|n| n.eq_ignore_ascii_case("architella-launcher.exe"));
     if by_name {
         return true;
     }
@@ -434,11 +429,11 @@ pub fn validate_path(key: &str, path: &Path) -> Result<()> {
                     && path
                         .extension()
                         .is_some_and(|ext| ext.eq_ignore_ascii_case("exe")),
-                "Select the Architella Emu executable (vodka.exe)"
+                "Select the Architella Emu executable (architella-emu.exe)"
             );
             ensure!(
                 !is_launcher_exe(path),
-                "That is the launcher itself (vodka-launcher.exe). Select vodka.exe instead."
+                "That is the launcher itself (architella-launcher.exe). Select architella-emu.exe instead."
             );
         }
         "dataDir" => {
@@ -470,26 +465,12 @@ pub fn validate_path(key: &str, path: &Path) -> Result<()> {
 }
 
 pub fn migrate_core_exe(paths: &mut Paths, beside: Option<&Path>) -> bool {
-    let is_legacy_name = paths
-        .larp_exe
-        .file_name()
-        .and_then(|n| n.to_str())
-        .is_some_and(|n| n.eq_ignore_ascii_case("larp.exe"));
-    if is_legacy_name
-        && let Some(parent) = paths.larp_exe.parent()
-    {
-        let sibling = parent.join("vodka.exe");
-        if sibling.is_file() {
-            paths.larp_exe = sibling;
-            return true;
-        }
-    }
     if (paths.larp_exe.as_os_str().is_empty() || !paths.larp_exe.is_file())
         && let Some(dir) = beside
     {
-        let beside_vodka = dir.join("vodka.exe");
-        if beside_vodka.is_file() {
-            paths.larp_exe = beside_vodka;
+        let core = dir.join("architella-emu.exe");
+        if core.is_file() {
+            paths.larp_exe = core;
             return true;
         }
     }
@@ -527,7 +508,7 @@ mod tests {
     #[test]
     fn launcher_language_follows_windows_unless_explicitly_chosen() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("launcher-config.json");
+        let path = dir.path().join("architella-config.json");
         for (json, expected) in [
             ("{}", "auto"),
             (r#"{"language":"en"}"#, "en"),
@@ -546,7 +527,7 @@ mod tests {
     fn migrates_legacy_rt_off_to_hardware() {
         let dir = tempfile::tempdir().unwrap();
         fs::write(
-            dir.path().join("launcher-config.json"),
+            dir.path().join("architella-config.json"),
             r#"{"launch": {"rt": "off"}}"#,
         )
         .unwrap();
@@ -555,18 +536,14 @@ mod tests {
     }
 
     #[test]
-    fn migrates_legacy_larp_exe_to_vodka_exe() {
+    fn finds_the_core_exe_beside_the_launcher() {
         let dir = tempfile::tempdir().unwrap();
-        let legacy = dir.path().join("larp.exe");
-        let vodka = dir.path().join("vodka.exe");
-        fs::write(&legacy, b"old").unwrap();
-        fs::write(&vodka, b"new").unwrap();
-        let mut paths = Paths {
-            larp_exe: legacy,
-            ..Paths::default()
-        };
-        assert!(migrate_core_exe(&mut paths, None));
-        assert_eq!(paths.larp_exe, vodka);
+        let core = dir.path().join("architella-emu.exe");
+        fs::write(&core, b"new").unwrap();
+        let mut paths = Paths::default();
+        assert!(migrate_core_exe(&mut paths, Some(dir.path())));
+        assert_eq!(paths.larp_exe, core);
+        assert!(!migrate_core_exe(&mut paths, Some(dir.path())));
     }
 
     #[test]
