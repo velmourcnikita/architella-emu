@@ -6,6 +6,7 @@
 mod agility;
 mod census;
 mod copyback;
+mod diag;
 mod heap_events;
 mod hooks;
 mod inspect;
@@ -189,6 +190,16 @@ enum Command {
         #[arg(last = true)]
         title_args: Vec<String>,
     },
+    /// Prepare and bind the layer without starting the title. Prints the
+    /// environment and preparation timings. With an executable it stops
+    /// right after binding, so no game process is created.
+    DebugRun {
+        /// Title executable to map and bind. Omit for an environment check.
+        exe: Option<PathBuf>,
+        /// The console model the title would see.
+        #[arg(long, value_enum, default_value_t = Console::SeriesX)]
+        console: Console,
+    },
     /// Show the paths the environment gives (`LARP_GAME_DIR`,
     /// `LARP_CACHE_DIR`, `LARP_DATA_DIR`) and check them.
     Config,
@@ -272,6 +283,7 @@ fn main() -> Result<()> {
             }
             run::run(&exe, unimplemented, strict, execute, console, stream_budget, card_budget, &title_args)
         }
+        Command::DebugRun { exe, console } => diag::run(exe, console),
         Command::Config => show_config(),
         Command::Nvprofile => std::process::exit(larp_hle::nvprofile::command()),
     }

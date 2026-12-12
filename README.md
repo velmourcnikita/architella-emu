@@ -58,6 +58,32 @@ $env:LARP_FRAME_RATE = '60'
 
 Run `.\architella-emu.exe config` to see the active data and cache paths. On Windows they default to `%LOCALAPPDATA%\architella-emu\data` and `%LOCALAPPDATA%\architella-emu\cache`. Set `LARP_DATA_DIR` and `LARP_CACHE_DIR` to use other locations outside the source checkout.
 
+### Debug run without the game
+
+`debug-run` loads the config, checks CPU/GPU prerequisites, counts cached shaders and, when given a title executable, maps and binds it. It never starts the title process:
+
+```powershell
+.\architella-emu.exe debug-run
+.\architella-emu.exe debug-run 'F:\Games\Title\game_scarlett_master.exe' --console series-s
+```
+
+Output:
+
+```text
+mode           debug-run (no title process)
+cpu            avx2=true x86-64-v3 target
+game_dir       (not set)
+cache_dir      C:\Users\kallcode\AppData\Local\architella-emu\cache
+data_dir       C:\Users\kallcode\AppData\Local\architella-emu\data
+agility sdk    missing (...\D3D12\D3D12Core.dll)
+cached shaders 0
+title          (not given, environment check only)
+console        series-x
+total_ms       1
+```
+
+With an executable it also prints `bind_ms`. The full emulation path is unchanged: `.\architella-emu.exe run <exe> --execute --console series-s`.
+
 ### Native DLSS Frame Generation on RTX 20/30/40/50 (Built-in MFG-Unlocker)
 
 On NVIDIA RTX GPUs (including RTX 20/30/40 series), the launcher integrates [Universal MFG-Unlocker v1.7.3](https://github.com/dashdogy/MFG-Unlocker) directly alongside NVIDIA Streamline so you get **native DLSS Frame Generation (2×–4×) + NVIDIA Reflex** with much higher visual quality than FSR Frame Generation:
