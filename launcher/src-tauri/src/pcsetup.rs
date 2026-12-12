@@ -1122,7 +1122,7 @@ mod tests {
         let dir = temp.path().join("shader-replace");
         fs::create_dir_all(&dir).unwrap();
         let shipped = SHIPPED_SHADERS[0];
-        fs::write(dir.join(shipped), b"vodka").unwrap();
+        fs::write(dir.join(shipped), b"architella").unwrap();
         let unrelated = ["architella-emu.exe", "architella-config.json", "readme.txt", "custom.dxil", "user.views", "my.interface", "a53a7977fe762268.compute.dxil.bak"];
         for other in unrelated {
             fs::write(dir.join(other), b"keep").unwrap();
