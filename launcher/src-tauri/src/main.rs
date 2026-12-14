@@ -2,6 +2,7 @@
 
 mod bindings;
 mod config;
+mod discord_rpc;
 mod hardware;
 mod pcsetup;
 mod process;
