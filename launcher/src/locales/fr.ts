@@ -148,7 +148,7 @@ export default {
   "Choose Classic in the game’s controller settings to match these keys.": "Pour utiliser ces touches, choisissez « Classique » dans les paramètres de la manette en jeu.",
   "Choose Folder": "Choisir le dossier",
   "Choose Quality for detail, Performance for speed or DLAA for native resolution.": "Choisissez « Qualité » pour les détails, « Performances » pour la fluidité ou DLAA pour la résolution native.",
-  "Choose a folder outside the LARP source tree": "Choisissez un dossier en dehors de l’arborescence source de LARP",
+  "Choose a folder outside the Architella Emu source tree": "Choisissez un dossier en dehors de l’arborescence source d’Architella Emu",
   "Choose an absolute path": "Choisissez un chemin absolu",
   "Choose the game folder in Settings → Game & Paths first.": "Choisissez d’abord le dossier du jeu dans Paramètres → Jeu et dossiers.",
   "Choose your game folder": "Choisissez le dossier de votre jeu",
