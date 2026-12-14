@@ -3986,10 +3986,9 @@ function mountShell(): void {
 
       <div class="shell">
         <aside class="rail" aria-label="${tx('Launcher navigation')}">
-          <div class="wordmark" data-tauri-drag-region aria-label="Architella Emu by skuza">
+          <div class="wordmark" data-tauri-drag-region aria-label="Architella Emu">
             <img class="wordmark-logo" src="${logoUrl}" alt="" data-tauri-drag-region>
             <span class="wordmark-name" data-tauri-drag-region>Architella Emu</span>
-            <span class="wordmark-by" data-tauri-drag-region>${tx('by skuza')}</span>
           </div>
           <nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
             ${TABS.map(

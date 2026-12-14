@@ -854,7 +854,6 @@ export default {
   "Yes": "Sí",
   "asks for admin": "pide permisos de administrador",
   "borderless": "sin bordes",
-  "by skuza": "por skuza",
   "check {0} in PC Setup": "revisa {0} en Configuración del PC",
   "close browsers and overlays (Discord, GeForce Experience, RivaTuner)": "cierra los navegadores y las superposiciones (Discord, GeForce Experience, RivaTuner)",
   "full": "completo",
