@@ -1049,30 +1049,61 @@ html[dir="rtl"] .select-native[data-option="resolution"]:has(option:checked:not(
   border-radius: var(--shape-full);
   border: 0;
   background: var(--raise-hi);
+  box-shadow: inset 0 0 0 2px var(--border);
   position: relative;
-  transition: background var(--dur) var(--ease);
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
 .switch-track::after {
   content: "";
   position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 18px;
-  height: 18px;
+  top: 4px;
+  inset-inline-start: 4px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--fg-muted);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+  transition:
+    transform 0.25s var(--ease),
+    background 0.25s var(--ease),
+    width 0.25s var(--ease),
+    height 0.25s var(--ease),
+    top 0.25s var(--ease),
+    inset-inline-start 0.25s var(--ease);
 }
 
 .switch input:checked + .switch-track {
   background: var(--accent);
+  box-shadow: inset 0 0 0 2px transparent;
 }
 
 .switch input:checked + .switch-track::after {
+  top: 0;
+  inset-inline-start: 0;
+  width: 24px;
+  height: 24px;
   transform: translateX(calc(var(--inline-sign) * 18px));
   background: #ffffff;
+}
+
+/* MD3 pressed state: the thumb grows past the track edge before settling. */
+.switch input:active + .switch-track::after {
+  top: -2px;
+  inset-inline-start: -2px;
+  width: 28px;
+  height: 28px;
+}
+
+.switch input:active:checked + .switch-track::after {
+  transform: translateX(calc(var(--inline-sign) * 18px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-track,
+  .switch-track::after {
+    transition-duration: 0.01ms;
+  }
 }
 
 .switch input:focus-visible + .switch-track {
