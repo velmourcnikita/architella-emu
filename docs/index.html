@@ -3,11 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="description" content="Architella Emu: a Windows D3D12 compatibility layer and launcher for Xbox Series titles.">
-  <title>Architella Emu</title>
+  <title>Architella Emu — Xbox Series compatibility layer for Windows</title>
+  <meta name="description" content="Architella Emu is a Windows D3D12 compatibility layer and launcher for Xbox Series titles: shader translation, memory management and a fast PC-side launcher.">
+  <link rel="canonical" href="https://architella.xyz/">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Architella Emu">
+  <meta property="og:title" content="Architella Emu — Xbox Series compatibility layer for Windows">
+  <meta property="og:description" content="Run Xbox Series titles on your own GPU: a D3D12 shader translator and desktop launcher for Windows x64.">
+  <meta property="og:url" content="https://architella.xyz/">
+  <meta property="og:image" content="https://architella.xyz/favicon.svg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Architella Emu — Xbox Series compatibility layer for Windows">
+  <meta name="twitter:description" content="Run Xbox Series titles on your own GPU: a D3D12 shader translator and desktop launcher for Windows x64.">
+  <meta name="twitter:image" content="https://architella.xyz/favicon.svg">
+
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17120f">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff8f5">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a flash.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('architella-theme'); } catch (e) {}
+      var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
 </head>
 <body>
   <header class="masthead">
@@ -21,19 +48,21 @@
       <a href="#quickstart">Quick start</a>
       <a href="https://github.com/velmourcnikita/architella-emu">Source</a>
       <a href="https://t.me/architellaxyz">Telegram</a>
-      <a href="https://architella.xyz">architella.xyz</a>
     </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">
+      <span class="theme-toggle-icon" data-theme-icon aria-hidden="true"></span>
+    </button>
   </header>
 
   <main id="top">
     <section class="hero">
       <p class="eyebrow">Windows x64 · D3D12 · GPL-3.0-or-later</p>
       <h1>Run Xbox Series titles<br>on your own GPU.</h1>
-      <p class="lede">Architella Emu is a fork of VODKA: a shader translator, descriptor and memory manager, and a launcher that keeps the PC side out of your way.</p>
+      <p class="lede">Architella Emu is a shader translator, descriptor and memory manager, and a launcher that keeps the PC side out of your way.</p>
       <div class="actions">
-        <a class="button primary" id="download" href="https://github.com/velmourcnikita/architella-emu/releases/latest">Fetching latest release…</a>
-        <a class="button" href="#quickstart">Quick start</a>
-        <a class="button" href="https://t.me/architellaxyz">Telegram</a>
+        <a class="button filled" id="download" href="https://github.com/velmourcnikita/architella-emu/releases/latest">Fetching latest release…</a>
+        <a class="button tonal" href="#quickstart">Quick start</a>
+        <a class="button outlined" href="https://t.me/architellaxyz">Telegram</a>
       </div>
       <p class="release-meta" id="release-meta">Latest release from GitHub Releases.</p>
     </section>
@@ -76,14 +105,14 @@
     <section id="quickstart">
       <h2>Quick start</h2>
       <div class="columns">
-        <div>
+        <div class="card">
           <h3>Debug run (no game)</h3>
           <p>Prepare and bind the layer, print the environment and timings, and exit. No title process is started.</p>
           <pre><code>.\architella-emu.exe debug-run
 .\architella-emu.exe debug-run 'F:\Games\Title\game_scarlett_master.exe' --console series-s</code></pre>
           <p class="note">Full emulation stays available with <code>run --execute</code>.</p>
         </div>
-        <div>
+        <div class="card">
           <h3>GUI</h3>
           <ol>
             <li>Download <code>architella-emu-win64.zip</code> and <code>SHA256SUMS.txt</code> from the release.</li>
@@ -93,7 +122,7 @@
           </ol>
           <p class="note">The launcher needs Edge WebView2. Existing <code>LARP_*</code> variables still work.</p>
         </div>
-        <div>
+        <div class="card">
           <h3>CLI</h3>
           <pre><code>.\architella-emu.exe run 'F:\Games\Title\game_scarlett_master.exe' \
   --execute --console series-s
