@@ -273,3 +273,24 @@ export function formatCssTokensSnippet(theme: Theme): string {
   const lines = THEME_TOKENS.map(({ key }) => `  --${key}: ${resolved[key]};`)
   return `/* Architella Emu Launcher — ${active.name} Palette */\n:root {\n  color-scheme: ${active.scheme};\n${lines.join('\n')}\n}\n`
 }
+
+/**
+ * Single source of truth for the 6 presets × 14 tokens. `theme.css` is
+ * generated from this module at build time (scripts/generate-theme.mjs via the
+ * vite config), so the two can never drift apart again.
+ */
+export function generateThemeCss(): string {
+  const header = `/* ============================================================================
+ * Architella Emu Launcher — theme presets (GENERATED FILE, do not edit)
+ * ----------------------------------------------------------------------------
+ * Source of truth: src/palette.ts (PALETTE_PRESETS). Regenerated on every
+ * build by scripts/generate-theme.mjs. Re-skin the whole launcher from the
+ * in-app Palette Studio; every surface inherits from these 14 tokens.
+ * ============================================================================ */
+`
+  const blocks = PALETTE_PRESETS.map(preset => {
+    const lines = THEME_TOKENS.map(({ key }) => `  --${key}: ${preset.tokens[key]};`)
+    return `:root[data-theme="${preset.id}"] {\n  color-scheme: ${preset.scheme};\n${lines.join('\n')}\n}`
+  })
+  return header + blocks.join('\n\n') + '\n'
+}

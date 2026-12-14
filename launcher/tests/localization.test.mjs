@@ -71,7 +71,7 @@ test('DLSS preview follows the output resolution on both profiles', () => {
 
 function requiredMessages() {
   const required = new Set([...advancedGroups, ...Object.values(runtimeHighlights)])
-  for (const file of ['main', 'controls', 'palette', 'backend-text']) {
+  for (const file of ['main', 'controls', 'palette', 'backend-text', 'keybinds', 'palette-studio']) {
     const root = ts.createSourceFile(file + '.ts', read('../src/' + file + '.ts'), ts.ScriptTarget.Latest, true)
     function scan(node) {
       if (ts.isStringLiteralLike(node)) {
