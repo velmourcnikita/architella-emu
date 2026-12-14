@@ -73,7 +73,8 @@ fn write_frame(pipe: &mut File, op: u32, payload: &str) -> std::io::Result<()> {
 fn read_frame(pipe: &mut File) -> std::io::Result<(u32, String)> {
     let mut header = [0u8; 8];
     pipe.read_exact(&mut header)?;
-    let (op, len) = (u32::from_le_bytes(header[..4].try_into()?), u32::from_le_bytes(header[4..].try_into()?));
+    let op = u32::from_le_bytes(header[..4].try_into().expect("header op is 4 bytes"));
+    let len = u32::from_le_bytes(header[4..].try_into().expect("header len is 4 bytes"));
     let mut payload = vec![0u8; len as usize];
     pipe.read_exact(&mut payload)?;
     Ok((op, String::from_utf8_lossy(&payload).into_owned()))
