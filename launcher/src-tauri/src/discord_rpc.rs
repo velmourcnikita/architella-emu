@@ -20,10 +20,8 @@ use std::{
 use serde_json::json;
 
 /// Discord application client id attributed to the presence. The launcher
-/// shows details, state and elapsed time without any uploaded art; replace
-/// with the project's own application id once one is registered on
-/// discord.com to attach a large image.
-const CLIENT_ID: &str = "1428271598083211345";
+/// shows details, state and elapsed time without any uploaded art.
+const CLIENT_ID: &str = "1582063989096194141";
 
 static STOP: AtomicBool = AtomicBool::new(false);
 
