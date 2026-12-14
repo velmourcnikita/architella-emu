@@ -151,7 +151,7 @@ export default {
   "Choose Classic in the game’s controller settings to match these keys.": "請在遊戲的手把設定中選擇「經典」，以配合這組按鍵。",
   "Choose Folder": "選擇資料夾",
   "Choose Quality for detail, Performance for speed or DLAA for native resolution.": "想保留細節選「畫質」，追求流暢選「效能」，使用原生解析度選 DLAA。",
-  "Choose a folder outside the LARP source tree": "請選擇 LARP 原始碼目錄以外的資料夾",
+  "Choose a folder outside the Architella Emu source tree": "請選擇 Architella Emu 原始碼目錄以外的資料夾",
   "Choose an absolute path": "請選擇絕對路徑",
   "Choose the game folder in Settings → Game & Paths first.": "請先在「設定 → 遊戲與路徑」中選擇遊戲資料夾。",
   "Choose your game folder": "選擇遊戲資料夾",

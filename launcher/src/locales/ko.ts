@@ -143,7 +143,7 @@ export default {
   "Choose Classic in the game’s controller settings to match these keys.": "이 키 설정을 사용하려면 게임 내 컨트롤러 설정에서 클래식(Classic)을 선택하세요.",
   "Choose Folder": "폴더 선택",
   "Choose Quality for detail, Performance for speed or DLAA for native resolution.": "화질을 중시하면 ‘품질’, 속도를 중시하면 ‘성능’, 기본 해상도를 그대로 쓰려면 DLAA를 선택하세요.",
-  "Choose a folder outside the LARP source tree": "LARP 소스 트리 바깥의 폴더를 선택하세요",
+  "Choose a folder outside the Architella Emu source tree": "Architella Emu 소스 트리 바깥의 폴더를 선택하세요",
   "Choose an absolute path": "절대 경로를 선택하세요",
   "Choose the game folder in Settings → Game & Paths first.": "먼저 설정 → 게임 및 경로에서 게임 폴더를 지정하세요.",
   "Choose your game folder": "게임 폴더 선택",
