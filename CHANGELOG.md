@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.6 - Discord Rich Presence and XRocket support
+
+- Added Discord Rich Presence for game sessions. The launcher reports the running game to Discord while a game is active.
+- Added an XRocket donation button next to Ko-fi in the support section of the sidebar.
+
 ## 0.6.5 - Launcher sidebar fixes
 
 - Removed the old attribution badge from the sidebar title and fixed the brand header wrapping. The title now breaks between words instead of mid-word on small window sizes.
