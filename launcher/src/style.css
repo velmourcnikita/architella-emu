@@ -385,6 +385,7 @@ html[dir="rtl"] .console-empty {
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--fg);
+  overflow-wrap: anywhere;
 }
 
 .wordmark-by {
