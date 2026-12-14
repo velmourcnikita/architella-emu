@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches the manifest version
+        run: |
+          $version = (Get-Content -Raw launcher/package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $($env:GITHUB_REF_NAME) does not match the manifest version v$version."
+          }
+
+      - name: Install pnpm
+        run: npm install --global pnpm@11.21.0
+
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Build and package the win64 release
+        run: .\scripts\build-release.ps1
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content -Raw launcher/package.json | ConvertFrom-Json).version
+          $notes = (Get-Content -Raw CHANGELOG.md) -replace '(?s)^## \d\S*', '' |
+            ForEach-Object { [regex]::Match($_, "(?s)^\s*?(.*?)(?=`n## |`z)").Groups[1].Value }
+          Set-Content -Path .release-notes.md -Value $notes -Encoding utf8
+          gh release create "$env:GITHUB_REF_NAME" `
+            --title "Architella Emu $version" `
+            --notes-file .release-notes.md `
+            dist/architella-emu-win64.zip dist/ArchitellaEmu-Setup.exe dist/SHA256SUMS.txt
