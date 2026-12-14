@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.5 - Launcher sidebar fixes
+
+- Removed the old attribution badge from the sidebar title and fixed the brand header wrapping. The title now breaks between words instead of mid-word on small window sizes.
+- The Telegram, architella.xyz, Fluxer and Ko-fi buttons in the sidebar show their full text at every window size instead of clipping on the right.
+- The sidebar no longer shows a scrollbar on 1080p screens with Windows display scaling (125%, 150%). The version card and all sidebar buttons stay fully visible.
+- The translated shader cache is unchanged. This release updates the launcher only.
+
 ## 0.6.4 - Material 3 launcher and performance defaults
 
 - Updated the launcher and project website with Material 3-inspired surfaces and added the Telegram and architella.xyz links.
