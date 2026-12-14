@@ -1,17 +1,17 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="Architella Emu" width="128" />
+</p>
+
 # Architella Emu
 
-Fork of [VODKA](https://github.com/skuza-oss/vodka) by **skuza**. GPL-3.0-or-later. Upstream copyright and third-party notices are preserved in `LICENSE`, `CHANGELOG.md`, `CREDITS.txt` and `NOTICES.txt`.
+A high-performance Windows x64 D3D12 compatibility layer for Xbox Series titles, with a desktop launcher for setup, graphics and runtimes. GPL-3.0-or-later.
 
-**[💬 Fluxer](https://fluxer.gg/KWtkSeP9)** · **[☕ Ko-fi](https://ko-fi.com/skuza)**
-
-Architella Emu is a Windows x64 D3D12 compatibility layer for Xbox Series titles. It runs a title from a copy you supply and focuses on frame rate, VRAM stability and PC setup.
+It runs a title from a copy you supply and focuses on frame rate, VRAM stability and PC setup.
 
 **This repository and its release ZIP contain no original game files, game code, game assets, saves, caches, or proprietary SDK binaries.** Supply your own copy of the Xbox Series title. The project is independent of the game's developer and publisher. The layer uses replacement HLSL written by hand or adapted from the layer's own shader translation output. See `shaders/replace/README.md` in the source tree.
 
-## Community & support
+## Links
 
-- Chat, help and news: [Architella Emu on Fluxer](https://fluxer.gg/KWtkSeP9)
-- Support development: [Ko-fi](https://ko-fi.com/skuza)
 - Source and releases: [github.com/velmourcnikita/architella-emu](https://github.com/velmourcnikita/architella-emu)
 
 ## Requirements
@@ -241,6 +241,7 @@ The script builds `architella-emu.exe` with `-C target-cpu=x86-64-v3` and bundle
 
 Architella Emu is licensed under **GPL-3.0-or-later**. Third-party source retains its upstream notices. Publish each binary release alongside equivalent access to the complete corresponding source for that exact build at no additional charge, including its build scripts, shader sources, and launcher sources when applicable. See [LICENSE](LICENSE) and [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
 
+- **Upstream:** Architella Emu continues [VODKA](https://github.com/skuza-oss/vodka) by **skuza**. Upstream copyright and third-party notices are preserved in [`LICENSE`](LICENSE), `CHANGELOG.md`, [`CREDITS.txt`](crates/larp-ultrawide/CREDITS.txt) and [`NOTICES.txt`](crates/larp-gpu/d3d12ma/NOTICES.txt).
 - **VIctory**, by Marvisak and contributors, provides the original Xbox Series compatibility layer. [VIctory](https://github.com/Marvisak/VIctory).
 - **XCL**, by ivall and contributors, served as a reference for title behavior. The resulting fixes were written in VIctory's code. [XCL](https://github.com/ivall/xcl).
 - **Darner**, by TrustNo1 and contributors, provided mouse and keyboard bindings, 1:1 mouse look, map and menu hooks, and post-processing shader/hook strips (`depth_of_field`, `vignette`, `aim_vignette`, `dark_edges`, originally by way of VIda and ZiZc3's VI-Patch) ported from `v2026.12.04.01`. Darner also provided the benchmark baseline. [Darner](https://git.gtahub.st/TrustNo1/Darner).
