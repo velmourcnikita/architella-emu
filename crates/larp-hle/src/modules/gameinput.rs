@@ -344,6 +344,37 @@ fn fallback(keys: &[KeyState]) -> PadState {
     }
 }
 
+#[cfg(test)]
+mod fallback_tests {
+    use super::{KeyState, fallback};
+
+    fn pressed(keys: &[u8]) -> Vec<KeyState> {
+        keys.iter()
+            .map(|&virtual_key| KeyState { virtual_key, ..KeyState::default() })
+            .collect()
+    }
+
+    #[test]
+    fn wasd_moves_forward_left_backward_and_right_on_the_matching_axes() {
+        let up = fallback(&pressed(&[b'W']));
+        let left = fallback(&pressed(&[b'A']));
+        let down = fallback(&pressed(&[b'S']));
+        let right = fallback(&pressed(&[b'D']));
+
+        assert_eq!((up.left_x, up.left_y), (0.0, 1.0));
+        assert_eq!((left.left_x, left.left_y), (-1.0, 0.0));
+        assert_eq!((down.left_x, down.left_y), (0.0, -1.0));
+        assert_eq!((right.left_x, right.left_y), (1.0, 0.0));
+    }
+
+    #[test]
+    fn diagonal_wasd_is_preserved_for_the_title_to_normalize() {
+        let diagonal = fallback(&pressed(&[b'W', b'D']));
+
+        assert_eq!((diagonal.left_x, diagonal.left_y), (1.0, 1.0));
+    }
+}
+
 /// The host's pads as one: every button held on any of them, each trigger
 /// its furthest press, each stick the one pushed furthest. It is how the
 /// title itself joins the devices of one player, so a second pad in the

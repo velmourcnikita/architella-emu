@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.4 - Material 3 launcher and performance defaults
+
+- Updated the launcher and project website with Material 3-inspired surfaces and added the Telegram and architella.xyz links.
+- Enabled deferred queue submission and shader-translation memory release for game launches. Returned streaming pages are decommitted to reduce retained system memory.
+- Added WASD direction and diagonal-input regression tests. The existing defaults remain W forward, A left, S back and D right.
+- Fixed release builds so temporary Cargo environment overrides are removed cleanly between build steps.
+
 ## 0.6.3 - First menu input and reflections
 
 - Fixed the first menu ignoring keyboard, mouse and controller input during startup compilation on supported builds. Thanks to the players who reported this in #756 and #781.

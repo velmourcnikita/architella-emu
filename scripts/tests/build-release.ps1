@@ -64,7 +64,7 @@ try {
     $setup = Join-Path $fixture 'dist\ArchitellaEmu-Setup.exe'
     $zip = Join-Path $fixture 'dist\architella-emu-win64.zip'
     $handle = [IO.File]::Open($setup, 'Open', 'Read', 'None')
-    try { Assert-PackageFailure 'Architella Emu-Setup\.exe' } finally { $handle.Dispose() }
+    try { Assert-PackageFailure 'ArchitellaEmu-Setup\.exe' } finally { $handle.Dispose() }
     if ([IO.File]::ReadAllText($zip) -ne 'old zip') { throw 'Published zip with locked installer.' }
     if ([IO.File]::ReadAllText((Join-Path $fixture 'dist\architella-emu-win64\README.md')) -ne 'old folder') {
         throw 'Did not restore the previous folder with locked installer.'

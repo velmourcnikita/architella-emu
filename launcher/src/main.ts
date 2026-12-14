@@ -4374,6 +4374,14 @@ function mountShell(): void {
           </nav>
           <div class="rail-footer">
             <div class="rail-links">
+              <button type="button" class="rail-link telegram" data-action="open-link" data-link="telegram" title="Telegram">
+                <span class="rail-link-icon">${icons.chat}</span>
+                <span class="rail-link-text"><strong>Telegram</strong></span>
+              </button>
+              <button type="button" class="rail-link website" data-action="open-link" data-link="website" title="architella.xyz">
+                <span class="rail-link-icon">${icons.link}</span>
+                <span class="rail-link-text"><strong>architella.xyz</strong></span>
+              </button>
               <button type="button" class="rail-link fluxer" data-action="open-link" data-link="fluxer" title="${tx('Join the Architella Emu server on Fluxer')}">
                 <span class="rail-link-icon">${icons.chat}</span>
                 <span class="rail-link-text"><strong>${tx('Join Fluxer')}</strong><small>${tx('Architella Emu community')}</small></span>

@@ -301,6 +301,9 @@ const MANAGED_LARP_ENV_KEYS: &[&str] = &[
     "LARP_MIP_BIAS",
     "LARP_KEPT_MIPS_MB",
     "LARP_DSTORAGE_CACHE_GB",
+    "LARP_SUBMIT_AHEAD",
+    "LARP_SHED_DXIL",
+    "LARP_ARENA_KEEP",
 ];
 
 /// A `LARP_*` variable (its name in upper case) the launcher owns: cleared before each launch
@@ -491,6 +494,12 @@ fn prepare_command(config: &Config, root: &Path, kind: Kind) -> Result<Command> 
 
     child
         .env("LARP_RT", "hardware")
+        // Keep queue submission off the title thread and release translated
+        // DXIL after shader warmup. Returned arena pages are decommitted so
+        // long sessions do not retain avoidable system memory.
+        .env("LARP_SUBMIT_AHEAD", "1")
+        .env("LARP_SHED_DXIL", "1")
+        .env("LARP_ARENA_KEEP", "0")
         .env(
             "LARP_SUBRENDER_WORKERS",
             launch.subrender_workers.to_string(),
@@ -1487,13 +1496,30 @@ mod tests {
         launch.kept_mips_mb = Some(1024);
         launch.dstorage_cache_gb = Some(4);
         let child = prepare_command(&config, &root, Kind::Play).unwrap();
+        let env: std::collections::HashMap<_, _> = child.get_envs().collect();
+        for (key, value) in [
+            ("LARP_SUBMIT_AHEAD", "1"),
+            ("LARP_SHED_DXIL", "1"),
+            ("LARP_ARENA_KEEP", "0"),
+        ] {
+            assert_eq!(env[std::ffi::OsStr::new(key)], Some(std::ffi::OsStr::new(value)));
+        }
         let set: Vec<String> = child
             .get_envs()
             .filter(|(_, value)| value.is_some())
             .map(|(key, _)| key.to_string_lossy().to_ascii_uppercase())
             .filter(|key| key.starts_with("LARP_"))
             .collect();
-        for key in ["LARP_RESOLUTION", "LARP_NO_TEARING", "LARP_MIP_BIAS", "LARP_KEPT_MIPS_MB", "LARP_DSTORAGE_CACHE_GB"] {
+        for key in [
+            "LARP_RESOLUTION",
+            "LARP_NO_TEARING",
+            "LARP_MIP_BIAS",
+            "LARP_KEPT_MIPS_MB",
+            "LARP_DSTORAGE_CACHE_GB",
+            "LARP_SUBMIT_AHEAD",
+            "LARP_SHED_DXIL",
+            "LARP_ARENA_KEEP",
+        ] {
             assert!(set.iter().any(|k| k == key), "{key} not set by the test launch");
         }
         for key in &set {

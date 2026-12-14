@@ -33,8 +33,8 @@
 :root {
   --font-sans: Archivo, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: Archivo, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --r: 8px;
-  --r-in: 6px;
+  --r: 12px;
+  --r-in: 8px;
   --radius-xs: var(--r-in);
   --radius-sm: var(--r);
   --radius-md: 10px;
@@ -51,7 +51,10 @@
   --well: var(--bg);
   --line: color-mix(in srgb, var(--fg) 9%, transparent);
   --accent-hi: color-mix(in srgb, var(--accent) 84%, #ffffff);
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --md3-surface-container: color-mix(in srgb, var(--surface) 86%, var(--bg-elevated));
+  --md3-surface-container-high: color-mix(in srgb, var(--surface-hover) 82%, var(--surface));
+  --md3-on-surface-variant: var(--fg-muted);
 }
 
 :root[lang="zh-CN"],
@@ -307,6 +310,17 @@ select:disabled {
   --link-hi: #2db2ea;
 }
 
+.rail-link.telegram {
+  --link-bg: #229ed9;
+  --link-hi: #36afe6;
+}
+
+.rail-link.website {
+  --link-bg: var(--accent);
+  --link-hi: var(--accent-hi);
+  color: var(--accent-fg);
+}
+
 .rail-link:hover {
   background: var(--link-hi);
 }
@@ -399,6 +413,24 @@ html[dir="rtl"] .nav-item {
 .workspace {
   background: var(--page);
   border-start-start-radius: var(--radius-md);
+}
+
+.workspace,
+.actionbar,
+.rail-update-btn,
+.mfg-inline-bar,
+.live-panel,
+.setting-row,
+.segmented,
+.input,
+.select-native,
+.switch-track {
+  background-color: var(--md3-surface-container);
+}
+
+.btn,
+.nav-item[aria-selected="true"] {
+  background-color: var(--md3-surface-container-high);
 }
 
 .canvas {
