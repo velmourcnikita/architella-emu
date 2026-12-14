@@ -4023,6 +4023,10 @@ function mountShell(): void {
                 <span class="rail-link-icon">${icons.kofi}</span>
                 <span class="rail-link-text"><strong>${tx('Support Architella Emu')}</strong><small>${tx('Buy me a Ko-fi')}</small></span>
               </button>
+              <button type="button" class="rail-link xrocket" data-action="open-link" data-link="xrocket" title="${tx('Support Architella Emu with XRocket')}">
+                <span class="rail-link-icon">${icons.kofi}</span>
+                <span class="rail-link-text"><strong>${tx('Support with XRocket')}</strong><small>${tx('Donate via Telegram')}</small></span>
+              </button>
             </div>
             <button type="button" class="rail-update-btn" id="rail-update-btn" data-action="check-update" title="${tx('Check for updates (GitHub, mirror git.gtahub.st)')}">
               <span class="rail-update-ver">v0.2.0</span>

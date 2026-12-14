@@ -249,6 +249,7 @@ const COMMUNITY_LINKS: &[(&str, &str)] = &[
     ("website", "https://architella.xyz"),
     ("fluxer", "https://fluxer.gg/KWtkSeP9"),
     ("kofi", "https://ko-fi.com/skuza"),
+    ("xrocket", "https://t.me/xrocket?start=i_MFJne329bI"),
     ("larpcity-releases", "https://github.com/larpcity/larp/releases"),
     ("nvidia-driver", "https://www.nvidia.com/en-us/geforce/drivers/"),
 ];
