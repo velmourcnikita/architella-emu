@@ -721,6 +721,14 @@ impl Runner {
         drop(active);
         let runner = self.clone();
         output.message(format!("Starting {}", kind.label()));
+        if kind == Kind::Play {
+            match crate::discord_rpc::start_session(&config.paths.game_dir) {
+                crate::discord_rpc::Presence::Started => output.note("Discord rich presence active."),
+                crate::discord_rpc::Presence::Unavailable => {
+                    output.note("Discord is not running — rich presence skipped.")
+                }
+            }
+        }
         thread::spawn(move || {
             output.note(format!(
                 "{} • {}",
@@ -767,6 +775,9 @@ impl Runner {
             };
             output.note(&message);
             output.message(message);
+            if kind == Kind::Play {
+                crate::discord_rpc::clear_session();
+            }
             *active = Active::default();
         });
         Ok(())
