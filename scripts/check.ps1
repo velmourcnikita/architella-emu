@@ -38,7 +38,7 @@ Push-Location -LiteralPath $repo
 try {
     if ($Scope -ne 'Launcher') {
         Invoke-Check $cargo @('test', '--locked', '--lib', '-p', 'larp-gpu', '-p', 'larp-shader', '-p', 'larp-hle', '-p', 'larp-game')
-        Invoke-Check $cargo @('test', '--locked', '-p', 'larp')
+        Invoke-Check $cargo @('test', '--locked', '-p', 'architella-emu')
     }
 
     if ($Scope -ne 'Runtime') {
