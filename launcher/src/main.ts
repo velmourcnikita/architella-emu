@@ -266,7 +266,7 @@ function frameGenerationOptions(): SegmentedOption[] {
   )
 }
 
-function larpRootDir(): string {
+function exeRootDir(): string {
   return config.paths.larpExe.replace(/[\\/][^\\/]+$/, '')
 }
 
@@ -2160,7 +2160,7 @@ function refreshSettingsViewPreservingFocus(): void {
  * ============================================================================ */
 
 function runtimeFolderFor(pkg: Package): string {
-  const root = larpRootDir()
+  const root = exeRootDir()
   if (!root) return ''
   return pkg.folder ? `${root}\\${pkg.folder}` : root
 }
@@ -2173,7 +2173,7 @@ function renderRuntimeBadgeHtml(status: string): string {
 }
 
 function renderRuntimes(): string {
-  const root = larpRootDir()
+  const root = exeRootDir()
   const missingCount = packages.filter(p => p.status === 'Missing').length
   const verifiedCount = packages.filter(p => p.status === 'Verified').length
   const canInstallAll = missingCount > 0 && !!config.paths.larpExe
@@ -2797,7 +2797,7 @@ async function runRuntimeAction(act: string, id?: string): Promise<void> {
 }
 
 async function openRuntimeFolderDialog(pkgId: string): Promise<void> {
-  const root = larpRootDir()
+  const root = exeRootDir()
   if (!root) return
   const pkg = packages.find(p => p.id === pkgId)
   const targetDir = pkg && pkg.status !== 'Missing' && pkg.folder ? `${root}\\${pkg.folder}` : root
@@ -3281,7 +3281,7 @@ async function runAction(name: string, triggerBtn?: HTMLButtonElement): Promise<
       await refreshRuntimes()
       break
     case 'copy-runtime-dir': {
-      const dir = larpRootDir()
+      const dir = exeRootDir()
       if (!dir) break
       await navigator.clipboard.writeText(dir)
       setNotice(t('Copied runtime directory path.'))

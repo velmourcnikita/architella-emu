@@ -169,7 +169,7 @@ fn runtime_operation(
         .map_err(|_| anyhow::anyhow!("An installation is already in progress"))?;
     ensure!(
         !state.runner.busy(),
-        "Stop the current LARP operation before installing runtimes"
+        "Stop the current Architella Emu operation before installing runtimes"
     );
     let root = process::runtime_dir(exe)?;
     action(&root)?;
